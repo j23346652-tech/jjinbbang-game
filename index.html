@@ -983,7 +983,7 @@
     <!-- Stats (Alive D-Day + EXP at top) -->
     <div class="stats-card">
       <div class="alive-row">
-        <span>💚 오늘도 살아 있어요!</span>
+        <span id="aliveMsg">💚 오늘도 살아 있어요! 감사해요! 🥰</span>
         <span class="alive-dday" id="aliveDday">D+1</span>
       </div>
       <div class="exp-row">
@@ -2374,12 +2374,23 @@
       render();
     }
 
+    const WARM_QUOTES = [
+      '💚 오늘도 살아 있어요! 감사해요! 🥰',
+      '💚 오늘도 함께해 주셔서 감사해요! 🌸',
+      '💚 덕분에 오늘도 따뜻하게 살아 있어요! 💙',
+      '💚 오늘 하루도 행복 가득하세요! ✨',
+      '💚 오늘도 건강하게 잘 크고 있어요! 고마워요! 🙏'
+    ];
+    const pickedWarmQuote = WARM_QUOTES[Math.floor(Math.random() * WARM_QUOTES.length)];
+
     function render() {
       const info = LEVELS[Math.min(MAX_LV, Math.max(1, state.lv)) - 1];
       document.getElementById('lvBadge').textContent = `Lv.${state.lv} ${info.name}`;
       document.getElementById('coinText').textContent = state.coins.toLocaleString() + '원';
       const aliveEl = document.getElementById('aliveDday');
       if (aliveEl) aliveEl.textContent = `D+${getAliveDays()}`;
+      const aliveMsgEl = document.getElementById('aliveMsg');
+      if (aliveMsgEl) aliveMsgEl.textContent = pickedWarmQuote;
 
       const expPct = state.lv >= MAX_LV ? 100 : Math.min(100, Math.round((state.exp / info.need) * 100));
       document.getElementById('expLabel').textContent = state.lv >= MAX_LV ? `MAX Lv.${MAX_LV}` : `EXP ${state.exp}/${info.need}`;

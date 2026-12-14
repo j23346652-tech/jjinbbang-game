@@ -1437,6 +1437,12 @@
 
     function loadState() {
       try {
+        // Restore from cookie backup if localStorage was cleared
+        if (localStorage.getItem(K.lv) === null) {
+          const ck = readCookieBackup();
+          if (ck) applySnapshot(ck);
+        }
+
         const lv = parseInt(localStorage.getItem(K.lv), 10);
         if (!isNaN(lv)) state.lv = Math.max(1, Math.min(10, lv));
         const exp = parseInt(localStorage.getItem(K.exp), 10);
@@ -1499,7 +1505,129 @@
       if (state.diary.length === 0) {
         addDiary('주영 님이 찐빵이를 키우기 시작했어요! 🫧', false);
       }
+      if (localStorage.getItem(K.lv) !== null) {
+        saveAll();
+      }
       render();
+      restoreFromIDBIfNeeded();
+    }
+
+    const ALL_KEYS = ['lv', 'exp', 'coins', 'hunger', 'energy', 'mood', 'owned', 'equip', 'ownedBg', 'equipBg', 'diary', 'bornDate'];
+
+    function saveAll() {
+      saveKeys(ALL_KEYS);
+    }
+
+    function makeSnapshot() {
+      return {
+        lv: state.lv,
+        exp: state.exp,
+        coins: state.coins,
+        hunger: state.hunger,
+        energy: state.energy,
+        mood: state.mood,
+        owned: state.owned,
+        equip: state.equip,
+        ownedBg: state.ownedBg,
+        equipBg: state.equipBg,
+        diary: (state.diary || []).slice(0, 12),
+        bornDate: state.bornDate || getTodayKey(),
+        lastTs: Date.now()
+      };
+    }
+
+    function applySnapshot(snap) {
+      if (!snap || typeof snap !== 'object') return false;
+      try {
+        if (typeof snap.lv === 'number') state.lv = Math.max(1, Math.min(10, snap.lv));
+        if (typeof snap.exp === 'number') state.exp = Math.max(0, snap.exp);
+        if (typeof snap.coins === 'number') state.coins = Math.max(0, snap.coins);
+        if (typeof snap.hunger === 'number') state.hunger = clamp(snap.hunger, 0, 100);
+        if (typeof snap.energy === 'number') state.energy = clamp(snap.energy, 0, 100);
+        if (typeof snap.mood === 'number') state.mood = clamp(snap.mood, 0, 100);
+        if (Array.isArray(snap.owned)) state.owned = snap.owned;
+        if (typeof snap.equip === 'string') state.equip = snap.equip;
+        if (Array.isArray(snap.ownedBg)) state.ownedBg = snap.ownedBg;
+        if (typeof snap.equipBg === 'string') state.equipBg = snap.equipBg;
+        if (Array.isArray(snap.diary)) state.diary = snap.diary;
+        if (typeof snap.bornDate === 'string' && snap.bornDate) state.bornDate = snap.bornDate;
+        localStorage.setItem(K.lv, String(state.lv));
+        localStorage.setItem(K.exp, String(state.exp));
+        localStorage.setItem(K.coins, String(state.coins));
+        localStorage.setItem(K.hunger, String(state.hunger));
+        localStorage.setItem(K.energy, String(state.energy));
+        localStorage.setItem(K.mood, String(state.mood));
+        localStorage.setItem(K.owned, JSON.stringify(state.owned));
+        localStorage.setItem(K.equip, state.equip);
+        localStorage.setItem(K.ownedBg, JSON.stringify(state.ownedBg));
+        localStorage.setItem(K.equipBg, state.equipBg);
+        localStorage.setItem(K.diary, JSON.stringify(state.diary));
+        localStorage.setItem(K.bornDate, state.bornDate);
+        if (snap.lastTs) localStorage.setItem(K.lastTs, String(snap.lastTs));
+        return true;
+      } catch (e) { return false; }
+    }
+
+    function writeCookieBackup(snap) {
+      try {
+        const val = encodeURIComponent(JSON.stringify(snap));
+        if (val.length < 3600) {
+          document.cookie = `jjinbbang_bk=${val}; max-age=31536000; path=/; SameSite=Lax`;
+        }
+      } catch (e) {}
+    }
+
+    function readCookieBackup() {
+      try {
+        const m = document.cookie.match(/(?:^|;\s*)jjinbbang_bk=([^;]+)/);
+        if (!m) return null;
+        return JSON.parse(decodeURIComponent(m[1]));
+      } catch (e) { return null; }
+    }
+
+    function writeIDBBackup(snap) {
+      try {
+        if (!window.indexedDB) return;
+        const req = indexedDB.open('jjinbbang_db', 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains('store')) db.createObjectStore('store');
+        };
+        req.onsuccess = () => {
+          try {
+            const tx = req.result.transaction('store', 'readwrite');
+            tx.objectStore('store').put(snap, 'state');
+          } catch (e) {}
+        };
+      } catch (e) {}
+    }
+
+    function restoreFromIDBIfNeeded() {
+      try {
+        if (!window.indexedDB) return;
+        const hasSaved = localStorage.getItem('jjinbbang_has_saved') === '1';
+        if (hasSaved) return;
+        const req = indexedDB.open('jjinbbang_db', 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains('store')) db.createObjectStore('store');
+        };
+        req.onsuccess = () => {
+          try {
+            const tx = req.result.transaction('store', 'readonly');
+            const getReq = tx.objectStore('store').get('state');
+            getReq.onsuccess = () => {
+              const snap = getReq.result;
+              if (snap && (snap.lv > 1 || snap.exp > 0 || (snap.owned && snap.owned.length > 0) || snap.coins !== 5000)) {
+                if (applySnapshot(snap)) {
+                  localStorage.setItem('jjinbbang_has_saved', '1');
+                  render();
+                }
+              }
+            };
+          } catch (e) {}
+        };
+      } catch (e) {}
     }
 
     function saveKeys(keys) {
@@ -1517,8 +1645,18 @@
         if (keys.includes('diary')) localStorage.setItem(K.diary, JSON.stringify(state.diary));
         if (keys.includes('bornDate')) localStorage.setItem(K.bornDate, state.bornDate);
         localStorage.setItem(K.lastTs, String(Date.now()));
+        localStorage.setItem('jjinbbang_has_saved', '1');
+        const snap = makeSnapshot();
+        writeCookieBackup(snap);
+        writeIDBBackup(snap);
       } catch (err) {}
     }
+
+    window.addEventListener('pagehide', saveAll);
+    window.addEventListener('beforeunload', saveAll);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') saveAll();
+    });
 
     function getTodayKey() {
       const d = new Date();

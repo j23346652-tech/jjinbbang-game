@@ -127,6 +127,29 @@
       font-variant-numeric: tabular-nums;
     }
     .exp-row strong { color: var(--text); font-size: 13px; min-width: 60px; font-weight: 800; }
+    .alive-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 10px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #ecfdf5, #e6f9f1);
+      border: 1px solid #bcebd7;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #0f766e;
+    }
+    .alive-dday {
+      background: #10b981;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 999px;
+      letter-spacing: 0.3px;
+      font-variant-numeric: tabular-nums;
+      box-shadow: 0 2px 6px rgba(16, 185, 129, 0.25);
+    }
     .bar-track {
       flex: 1;
       height: 11px;
@@ -954,8 +977,12 @@
       </div>
     </div>
 
-    <!-- Stats (EXP only at top) -->
+    <!-- Stats (Alive D-Day + EXP at top) -->
     <div class="stats-card">
+      <div class="alive-row">
+        <span>💚 오늘도 살아 있어요!</span>
+        <span class="alive-dday" id="aliveDday">D+1</span>
+      </div>
       <div class="exp-row">
         <strong id="expLabel">EXP 0/100</strong>
         <div class="bar-track"><div class="bar-fill fill-exp" id="expBar" style="width:0%"></div></div>
@@ -1337,7 +1364,8 @@
       ownedBg: 'jjinbbang_owned_bg',
       equipBg: 'jjinbbang_equip_bg',
       diary: 'jjinbbang_diary',
-      lastTs: 'jjinbbang_last_ts'
+      lastTs: 'jjinbbang_last_ts',
+      bornDate: 'jjinbbang_born_date'
     };
 
     const LEVELS = [
@@ -1390,7 +1418,8 @@
       equip: '',
       ownedBg: ['sky'],
       equipBg: 'sky',
-      diary: []
+      diary: [],
+      bornDate: ''
     };
 
     let isSleeping = false;
@@ -1429,6 +1458,13 @@
         if (ebg) state.equipBg = ebg;
         const dr = localStorage.getItem(K.diary);
         if (dr) state.diary = JSON.parse(dr);
+        const bd = localStorage.getItem(K.bornDate);
+        if (bd) {
+          state.bornDate = bd;
+        } else {
+          state.bornDate = getTodayKey();
+          localStorage.setItem(K.bornDate, state.bornDate);
+        }
 
         // Time decay / recovery since last visit
         const last = parseInt(localStorage.getItem(K.lastTs), 10);
@@ -1461,8 +1497,27 @@
         if (keys.includes('ownedBg')) localStorage.setItem(K.ownedBg, JSON.stringify(state.ownedBg));
         if (keys.includes('equipBg')) localStorage.setItem(K.equipBg, state.equipBg);
         if (keys.includes('diary')) localStorage.setItem(K.diary, JSON.stringify(state.diary));
+        if (keys.includes('bornDate')) localStorage.setItem(K.bornDate, state.bornDate);
         localStorage.setItem(K.lastTs, String(Date.now()));
       } catch (err) {}
+    }
+
+    function getTodayKey() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function getAliveDays() {
+      if (!state.bornDate) return 1;
+      const [y, m, d] = state.bornDate.split('-').map(Number);
+      const start = new Date(y, (m || 1) - 1, d || 1);
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const diff = Math.floor((today - start) / 86400000);
+      return Math.max(1, diff + 1);
     }
 
     function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
@@ -2089,9 +2144,9 @@
         return;
       }
       resetArmed = false;
-      state = { lv: 1, exp: 0, coins: 5000, hunger: 80, energy: 90, mood: 85, owned: [], equip: '', ownedBg: ['sky'], equipBg: 'sky', diary: [] };
+      state = { lv: 1, exp: 0, coins: 5000, hunger: 80, energy: 90, mood: 85, owned: [], equip: '', ownedBg: ['sky'], equipBg: 'sky', diary: [], bornDate: getTodayKey() };
       addDiary('주영 님과 새로운 찐빵이 모험을 시작했어요! 🫧', false);
-      saveKeys(['lv', 'exp', 'coins', 'hunger', 'energy', 'mood', 'owned', 'equip', 'ownedBg', 'equipBg', 'diary']);
+      saveKeys(['lv', 'exp', 'coins', 'hunger', 'energy', 'mood', 'owned', 'equip', 'ownedBg', 'equipBg', 'diary', 'bornDate']);
       setSpeech('안녕! 처음부터 다시 잘 키워주세요 💙');
       render();
     }
@@ -2100,6 +2155,8 @@
       const info = LEVELS[state.lv - 1];
       document.getElementById('lvBadge').textContent = `Lv.${state.lv} ${info.name}`;
       document.getElementById('coinText').textContent = state.coins.toLocaleString() + '원';
+      const aliveEl = document.getElementById('aliveDday');
+      if (aliveEl) aliveEl.textContent = `D+${getAliveDays()}`;
 
       const expPct = state.lv >= 10 ? 100 : Math.min(100, Math.round((state.exp / info.need) * 100));
       document.getElementById('expLabel').textContent = state.lv >= 10 ? 'MAX Lv.10' : `EXP ${state.exp}/${info.need}`;

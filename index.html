@@ -1351,6 +1351,16 @@
     </div>
   </div>
 
+  <!-- Cold (7-day inactivity) Overlay -->
+  <div class="settings-overlay" id="coldOverlay" style="z-index:250;">
+    <div class="settings-modal" style="text-align:center;padding:26px 20px;">
+      <div style="font-size:48px;line-height:1.1;margin-bottom:10px;">🥟❄️</div>
+      <div style="font-family:'Jua',sans-serif;font-size:21px;font-weight:800;color:#1e293b;margin-bottom:8px;">찐빵이가 식었어요..</div>
+      <div style="font-size:13px;color:#64748b;line-height:1.5;margin-bottom:18px;">7일 동안 돌봐주지 않아서<br>차갑게 식어 버렸어요 😢</div>
+      <button onclick="restartFromCold()" style="width:100%;padding:12px 16px;border:none;border-radius:14px;background:linear-gradient(135deg,#3b82f6,#2563eb);color:#fff;font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 4px 0 #1d4ed8;">🔄 다시하기</button>
+    </div>
+  </div>
+
   <script>
     const K = {
       lv: 'jjinbbang_lv',
@@ -1466,15 +1476,23 @@
           localStorage.setItem(K.bornDate, state.bornDate);
         }
 
-        // Time decay / recovery since last visit
+        // Time decay / recovery since last visit & 7-day cold check
         const last = parseInt(localStorage.getItem(K.lastTs), 10);
         if (!isNaN(last)) {
-          const mins = Math.floor((Date.now() - last) / 60000);
+          const elapsed = Date.now() - last;
+          if (elapsed >= 7 * 86400000) {
+            document.getElementById('coldOverlay').classList.add('show');
+          } else {
+            localStorage.setItem(K.lastTs, String(Date.now()));
+          }
+          const mins = Math.floor(elapsed / 60000);
           if (mins >= 10) {
             const drop = Math.min(30, Math.floor(mins / 15));
             state.hunger = clamp(state.hunger - drop, 15, 100);
             state.energy = clamp(state.energy + Math.min(25, Math.floor(mins / 10)), 0, 100);
           }
+        } else {
+          localStorage.setItem(K.lastTs, String(Date.now()));
         }
       } catch (err) {}
 
@@ -2148,6 +2166,16 @@
       addDiary('주영 님과 새로운 찐빵이 모험을 시작했어요! 🫧', false);
       saveKeys(['lv', 'exp', 'coins', 'hunger', 'energy', 'mood', 'owned', 'equip', 'ownedBg', 'equipBg', 'diary', 'bornDate']);
       setSpeech('안녕! 처음부터 다시 잘 키워주세요 💙');
+      render();
+    }
+
+    function restartFromCold() {
+      document.getElementById('coldOverlay').classList.remove('show');
+      resetArmed = false;
+      state = { lv: 1, exp: 0, coins: 5000, hunger: 80, energy: 90, mood: 85, owned: [], equip: '', ownedBg: ['sky'], equipBg: 'sky', diary: [], bornDate: getTodayKey() };
+      addDiary('식은 찐빵이 대신 새로운 찐빵이와 다시 시작했어요! 🫧', false);
+      saveKeys(['lv', 'exp', 'coins', 'hunger', 'energy', 'mood', 'owned', 'equip', 'ownedBg', 'equipBg', 'diary', 'bornDate']);
+      setSpeech('안녕! 이번엔 따뜻하게 잘 키워주세요 💙');
       render();
     }
 

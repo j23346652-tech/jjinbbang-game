@@ -1296,13 +1296,19 @@
     <!-- Bottom Tabs -->
     <div class="tabs">
       <button class="tab-btn active" onclick="switchTab('shop', this)">🛍️ 꾸미기</button>
+      <button class="tab-btn" onclick="switchTab('upgrade', this)">🛒 상점</button>
       <button class="tab-btn" onclick="switchTab('bg', this)">🖼️ 배경화면</button>
-      <button class="tab-btn" onclick="switchTab('diary', this)">📖 성장 일기</button>
+      <button class="tab-btn" onclick="switchTab('diary', this)">📖 일기</button>
     </div>
 
     <!-- Shop & Wardrobe Panel -->
     <div class="panel active" id="panel-shop">
       <div id="wardrobeList" class="wardrobe-grid"></div>
+    </div>
+
+    <!-- Growth Shop Panel -->
+    <div class="panel" id="panel-upgrade">
+      <div id="upgradeList" class="wardrobe-grid"></div>
     </div>
 
     <!-- Background Shop Panel -->
@@ -1812,6 +1818,34 @@
         setSpeech(`와아! Lv.${state.lv} ${LEVELS[state.lv - 1].name} 됐어요!! 🎉`);
         spawnPop('LEVEL UP! 🎉', '#f5b301');
       }
+    }
+
+    const EXP_PACKS = [
+      { id: 'exp_s', icon: '🧪', name: '소형 EXP 물약', desc: '즉시 +150 EXP 획득', exp: 150, price: 3000 },
+      { id: 'exp_m', icon: '⚗️', name: '중형 EXP 물약', desc: '즉시 +600 EXP 획득', exp: 600, price: 15000 },
+      { id: 'exp_l', icon: '💎', name: '대형 EXP 부스터', desc: '즉시 +2,500 EXP 획득', exp: 2500, price: 75000 },
+      { id: 'exp_xl', icon: '👑', name: '전설의 EXP 비약', desc: '즉시 +10,000 EXP 획득', exp: 10000, price: 350000 }
+    ];
+
+    function buyExpPack(packId) {
+      const p = EXP_PACKS.find(x => x.id === packId);
+      if (!p) return;
+      if (state.lv >= MAX_LV) {
+        setSpeech('이미 최고 레벨(Lv.100)이에요! 👑');
+        return;
+      }
+      if (state.coins < p.price) {
+        setSpeech(`돈이 부족해요! 💵${p.price.toLocaleString()}원이 필요해요 😢`);
+        return;
+      }
+      playTone(760, 0.14);
+      state.coins -= p.price;
+      gainExp(p.exp);
+      spawnPop(`+${p.exp.toLocaleString()} EXP!`, '#3b82f6');
+      addDiary(`🛒 ${p.name} 사용! (+${p.exp.toLocaleString()} EXP)`);
+      setSpeech(`${p.name} 꿀꺽! 경험치가 쑥 올랐어요! ✨`);
+      saveKeys(['lv', 'exp', 'coins']);
+      render();
     }
 
     function upgradeTouchExp() {
@@ -2395,30 +2429,9 @@
       const activeBg = BACKGROUNDS.find(b => b.id === state.equipBg);
       if (activeBg && activeBg.cls) stageEl.classList.add(activeBg.cls);
 
-      // Render Wardrobe
+      // Render Wardrobe (Accessories only)
       const wl = document.getElementById('wardrobeList');
       wl.innerHTML = '';
-
-      // Touch EXP Upgrade Card
-      const tLv = state.touchLv || 1;
-      const isMaxTouch = tLv >= 50;
-      const upCost = 1500 * tLv;
-      const upCard = document.createElement('div');
-      upCard.className = 'item-card';
-      upCard.style.gridColumn = '1 / -1';
-      upCard.style.background = 'linear-gradient(135deg,#fffbeb,#fef3c7)';
-      upCard.style.borderColor = '#fcd34d';
-      upCard.innerHTML = `
-        <span class="item-ico">⚡</span>
-        <div class="item-name">터치 경험치 강화 (Lv.${tLv}/50)</div>
-        <div class="item-desc">현재 터치당 +${5 * tLv} EXP${isMaxTouch ? ' · 최고 단계!' : ` → 강화 시 +${5 * (tLv + 1)} EXP`}</div>
-      `;
-      const upBtn = document.createElement('button');
-      upBtn.className = 'buy-btn' + (isMaxTouch ? ' equipped' : '');
-      upBtn.textContent = isMaxTouch ? 'MAX 달성' : `강화하기 · ${upCost.toLocaleString()}원`;
-      upBtn.onclick = upgradeTouchExp;
-      upCard.appendChild(upBtn);
-      wl.appendChild(upCard);
 
       ACCESSORIES.forEach(a => {
         const owned = state.owned.includes(a.id);
@@ -2437,6 +2450,47 @@
         card.appendChild(btn);
         wl.appendChild(card);
       });
+
+      // Render Growth Shop (Touch Upgrade + EXP Packs)
+      const ul = document.getElementById('upgradeList');
+      if (ul) {
+        ul.innerHTML = '';
+        const tLv = state.touchLv || 1;
+        const isMaxTouch = tLv >= 50;
+        const upCost = 1500 * tLv;
+        const upCard = document.createElement('div');
+        upCard.className = 'item-card';
+        upCard.style.gridColumn = '1 / -1';
+        upCard.style.background = 'linear-gradient(135deg,#fffbeb,#fef3c7)';
+        upCard.style.borderColor = '#fcd34d';
+        upCard.innerHTML = `
+          <span class="item-ico">⚡</span>
+          <div class="item-name">터치 경험치 강화 (Lv.${tLv}/50)</div>
+          <div class="item-desc">현재 터치당 +${5 * tLv} EXP${isMaxTouch ? ' · 최고 단계!' : ` → 강화 시 +${5 * (tLv + 1)} EXP`}</div>
+        `;
+        const upBtn = document.createElement('button');
+        upBtn.className = 'buy-btn' + (isMaxTouch ? ' equipped' : '');
+        upBtn.textContent = isMaxTouch ? 'MAX 달성' : `강화하기 · ${upCost.toLocaleString()}원`;
+        upBtn.onclick = upgradeTouchExp;
+        upCard.appendChild(upBtn);
+        ul.appendChild(upCard);
+
+        EXP_PACKS.forEach(p => {
+          const card = document.createElement('div');
+          card.className = 'item-card';
+          card.innerHTML = `
+            <span class="item-ico">${p.icon}</span>
+            <div class="item-name">${p.name}</div>
+            <div class="item-desc">${p.desc}</div>
+          `;
+          const btn = document.createElement('button');
+          btn.className = 'buy-btn';
+          btn.textContent = `${p.price.toLocaleString()}원`;
+          btn.onclick = () => buyExpPack(p.id);
+          card.appendChild(btn);
+          ul.appendChild(card);
+        });
+      }
 
       // Render Backgrounds
       const bl = document.getElementById('bgList');

@@ -1375,7 +1375,8 @@
       equipBg: 'jjinbbang_equip_bg',
       diary: 'jjinbbang_diary',
       lastTs: 'jjinbbang_last_ts',
-      bornDate: 'jjinbbang_born_date'
+      bornDate: 'jjinbbang_born_date',
+      touchLv: 'jjinbbang_touch_lv'
     };
 
     const MAX_LV = 100;
@@ -1446,7 +1447,8 @@
       ownedBg: ['sky'],
       equipBg: 'sky',
       diary: [],
-      bornDate: ''
+      bornDate: '',
+      touchLv: 1
     };
 
     let isSleeping = false;
@@ -1461,7 +1463,9 @@
         }
 
         const lv = parseInt(localStorage.getItem(K.lv), 10);
-        if (!isNaN(lv)) state.lv = Math.max(1, Math.min(10, lv));
+        if (!isNaN(lv)) state.lv = Math.max(1, Math.min(MAX_LV, lv));
+        const tlv = parseInt(localStorage.getItem(K.touchLv), 10);
+        if (!isNaN(tlv)) state.touchLv = Math.max(1, Math.min(50, tlv));
         const exp = parseInt(localStorage.getItem(K.exp), 10);
         if (!isNaN(exp)) state.exp = Math.max(0, exp);
         const coins = parseInt(localStorage.getItem(K.coins), 10);
@@ -1549,6 +1553,7 @@
         equipBg: state.equipBg,
         diary: (state.diary || []).slice(0, 12),
         bornDate: state.bornDate || getTodayKey(),
+        touchLv: state.touchLv || 1,
         lastTs: Date.now()
       };
     }
@@ -1556,7 +1561,8 @@
     function applySnapshot(snap) {
       if (!snap || typeof snap !== 'object') return false;
       try {
-        if (typeof snap.lv === 'number') state.lv = Math.max(1, Math.min(10, snap.lv));
+        if (typeof snap.lv === 'number') state.lv = Math.max(1, Math.min(MAX_LV, snap.lv));
+        if (typeof snap.touchLv === 'number') state.touchLv = Math.max(1, Math.min(50, snap.touchLv));
         if (typeof snap.exp === 'number') state.exp = Math.max(0, snap.exp);
         if (typeof snap.coins === 'number') state.coins = Math.max(0, snap.coins);
         if (typeof snap.hunger === 'number') state.hunger = clamp(snap.hunger, 0, 100);
@@ -1580,6 +1586,7 @@
         localStorage.setItem(K.equipBg, state.equipBg);
         localStorage.setItem(K.diary, JSON.stringify(state.diary));
         localStorage.setItem(K.bornDate, state.bornDate);
+        localStorage.setItem(K.touchLv, String(state.touchLv));
         if (snap.lastTs) localStorage.setItem(K.lastTs, String(snap.lastTs));
         return true;
       } catch (e) { return false; }
@@ -1661,6 +1668,7 @@
         if (keys.includes('equipBg')) localStorage.setItem(K.equipBg, state.equipBg);
         if (keys.includes('diary')) localStorage.setItem(K.diary, JSON.stringify(state.diary));
         if (keys.includes('bornDate')) localStorage.setItem(K.bornDate, state.bornDate);
+        if (keys.includes('touchLv')) localStorage.setItem(K.touchLv, String(state.touchLv));
         localStorage.setItem(K.lastTs, String(Date.now()));
         localStorage.setItem('jjinbbang_has_saved', '1');
         const snap = makeSnapshot();
@@ -1806,6 +1814,23 @@
       }
     }
 
+    function upgradeTouchExp() {
+      const tLv = state.touchLv || 1;
+      if (tLv >= 50) return;
+      const cost = 1500 * tLv;
+      if (state.coins < cost) {
+        setSpeech(`돈이 부족해요! 💵${cost.toLocaleString()}원이 필요해요 😢`);
+        return;
+      }
+      playTone(760, 0.14);
+      state.coins -= cost;
+      state.touchLv = tLv + 1;
+      addDiary(`⚡ 터치 경험치 강화 Lv.${state.touchLv} 달성! (터치당 +${5 * state.touchLv} EXP)`);
+      setSpeech(`터치 경험치 강화 완료! 이제 한 번 만질 때마다 +${5 * state.touchLv} EXP! ⚡`);
+      saveKeys(['coins', 'touchLv']);
+      render();
+    }
+
     function petCritter() {
       if (isSleeping) {
         wakeUp();
@@ -1815,8 +1840,9 @@
       setExpression('happy');
       state.mood = clamp(state.mood + 4, 0, 100);
       state.coins += 200;
-      gainExp(5);
-      spawnPop('+5 EXP · 💵200원', '#ff5c8a');
+      const touchExp = 5 * (state.touchLv || 1);
+      gainExp(touchExp);
+      spawnPop(`+${touchExp} EXP · 💵200원`, '#ff5c8a');
       setSpeech(LINES_PET[Math.floor(Math.random() * LINES_PET.length)]);
       saveKeys(['lv', 'exp', 'coins', 'mood']);
       render();
@@ -2372,6 +2398,28 @@
       // Render Wardrobe
       const wl = document.getElementById('wardrobeList');
       wl.innerHTML = '';
+
+      // Touch EXP Upgrade Card
+      const tLv = state.touchLv || 1;
+      const isMaxTouch = tLv >= 50;
+      const upCost = 1500 * tLv;
+      const upCard = document.createElement('div');
+      upCard.className = 'item-card';
+      upCard.style.gridColumn = '1 / -1';
+      upCard.style.background = 'linear-gradient(135deg,#fffbeb,#fef3c7)';
+      upCard.style.borderColor = '#fcd34d';
+      upCard.innerHTML = `
+        <span class="item-ico">⚡</span>
+        <div class="item-name">터치 경험치 강화 (Lv.${tLv}/50)</div>
+        <div class="item-desc">현재 터치당 +${5 * tLv} EXP${isMaxTouch ? ' · 최고 단계!' : ` → 강화 시 +${5 * (tLv + 1)} EXP`}</div>
+      `;
+      const upBtn = document.createElement('button');
+      upBtn.className = 'buy-btn' + (isMaxTouch ? ' equipped' : '');
+      upBtn.textContent = isMaxTouch ? 'MAX 달성' : `강화하기 · ${upCost.toLocaleString()}원`;
+      upBtn.onclick = upgradeTouchExp;
+      upCard.appendChild(upBtn);
+      wl.appendChild(upCard);
+
       ACCESSORIES.forEach(a => {
         const owned = state.owned.includes(a.id);
         const equipped = state.equip === a.id;

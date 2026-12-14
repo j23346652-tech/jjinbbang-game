@@ -1845,13 +1845,13 @@
           state.exp -= need;
           state.lv += 1;
           const isMilestone50 = state.lv % 50 === 0;
-          const bonus = isMilestone50 ? 10000 : 3000;
+          const bonus = isMilestone50 ? 50000 : 3000;
           state.coins += bonus;
           leveled = true;
           const info = LEVELS[state.lv - 1];
           addDiary(
             isMilestone50
-              ? `🎊 Lv.${state.lv} 돌파! 특별 보너스 💵10,000원 획득!!`
+              ? `🎊 Lv.${state.lv} 돌파! 특별 보너스 💵50,000원 획득!!`
               : `🎉 Lv.${state.lv} '${info.name}'(으)로 레벨업! 보너스 💵3,000원 획득!`
           );
         } else {

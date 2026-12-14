@@ -237,6 +237,30 @@
     .stage.bg-space {
       background: linear-gradient(180deg, #090d16 0%, #1e1b4b 55%, #312e81 74%, #1e293b 74%, #0f172a 100%);
     }
+    .stage.bg-sunset {
+      background: linear-gradient(180deg, #ff7e5f 0%, #feb47b 52%, #ffd89b 74%, #7c2d12 74%, #431407 100%);
+    }
+    .stage.bg-forest {
+      background: linear-gradient(180deg, #bbf7d0 0%, #86efac 48%, #22c55e 74%, #166534 74%, #14532d 100%);
+    }
+    .stage.bg-snow {
+      background: linear-gradient(180deg, #cbd5e1 0%, #e2e8f0 52%, #f8fafc 74%, #e2e8f0 74%, #cbd5e1 100%);
+    }
+    .stage.bg-cafe {
+      background: linear-gradient(180deg, #fde68a 0%, #fef3c7 52%, #d97706 74%, #78350f 74%, #451a03 100%);
+    }
+    .stage.bg-pcroom {
+      background: linear-gradient(180deg, #0f172a 0%, #1e1b4b 45%, #7e22ce 74%, #090d16 74%, #020617 100%);
+    }
+    .stage.bg-autumn {
+      background: linear-gradient(180deg, #fed7aa 0%, #fdba74 50%, #fb923c 74%, #9a3412 74%, #7c2d12 100%);
+    }
+    .stage.bg-aurora {
+      background: linear-gradient(180deg, #022c22 0%, #065f46 36%, #0ea5e9 62%, #6366f1 74%, #0f172a 100%);
+    }
+    .stage.bg-golden {
+      background: linear-gradient(180deg, #fef08a 0%, #fde047 45%, #eab308 74%, #a16207 74%, #713f12 100%);
+    }
     .mute-btn {
       background: var(--card);
       border: 1px solid var(--border);
@@ -1127,6 +1151,47 @@
             <path d="M 122 90 L 144 90" stroke="#ca8a04" stroke-width="2"/>
             <rect x="129" y="94" width="8" height="7" rx="2" fill="#fef08a" stroke="#ca8a04" stroke-width="1.2"/>
           </g>
+          <g id="accCat" style="display:none">
+            <polygon points="44,44 36,16 62,34" fill="#fca5a5" stroke="#dc2626" stroke-width="2"/>
+            <polygon points="116,44 124,16 98,34" fill="#fca5a5" stroke="#dc2626" stroke-width="2"/>
+            <polygon points="45,40 40,22 57,34" fill="#fecdd3"/>
+            <polygon points="115,40 120,22 103,34" fill="#fecdd3"/>
+          </g>
+          <g id="accBeret" style="display:none">
+            <ellipse cx="78" cy="34" rx="34" ry="12" fill="#fb7185" stroke="#be123c" stroke-width="2"/>
+            <path d="M 78 22 L 82 14" stroke="#be123c" stroke-width="3" stroke-linecap="round"/>
+          </g>
+          <g id="accGlasses" style="display:none">
+            <circle cx="63" cy="70" r="11" fill="rgba(255,255,255,0.25)" stroke="#1e293b" stroke-width="2.6"/>
+            <circle cx="97" cy="70" r="11" fill="rgba(255,255,255,0.25)" stroke="#1e293b" stroke-width="2.6"/>
+            <line x1="74" y1="70" x2="86" y2="70" stroke="#1e293b" stroke-width="2.6"/>
+          </g>
+          <g id="accFlower" style="display:none">
+            <circle cx="114" cy="40" r="5" fill="#fff" stroke="#f59e0b" stroke-width="1.5"/>
+            <circle cx="122" cy="46" r="5" fill="#fff" stroke="#f59e0b" stroke-width="1.5"/>
+            <circle cx="114" cy="52" r="5" fill="#fff" stroke="#f59e0b" stroke-width="1.5"/>
+            <circle cx="106" cy="46" r="5" fill="#fff" stroke="#f59e0b" stroke-width="1.5"/>
+            <circle cx="114" cy="46" r="4.5" fill="#facc15"/>
+          </g>
+          <g id="accWizard" style="display:none">
+            <ellipse cx="80" cy="42" rx="40" ry="9" fill="#4338ca" stroke="#312e81" stroke-width="2"/>
+            <polygon points="52,40 82,4 108,40" fill="#4f46e5" stroke="#312e81" stroke-width="2"/>
+            <path d="M 62 32 L 98 32" stroke="#facc15" stroke-width="3"/>
+          </g>
+          <g id="accGaming" style="display:none">
+            <path d="M 28 74 A 52 52 0 0 1 132 74" fill="none" stroke="#0f172a" stroke-width="7" stroke-linecap="round"/>
+            <rect x="20" y="60" width="14" height="28" rx="7" fill="#22d3ee" stroke="#0f172a" stroke-width="2"/>
+            <rect x="126" y="60" width="14" height="28" rx="7" fill="#a855f7" stroke="#0f172a" stroke-width="2"/>
+            <path d="M 128 84 Q 112 96 96 92" fill="none" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round"/>
+          </g>
+          <g id="accCape" style="display:none">
+            <path d="M 38 96 Q 20 124 30 134 L 130 134 Q 140 124 122 96 Z" fill="#ef4444" stroke="#991b1b" stroke-width="2" opacity="0.9"/>
+          </g>
+          <g id="accStar" style="display:none">
+            <circle cx="80" cy="78" r="64" fill="none" stroke="#fde047" stroke-width="2.5" stroke-dasharray="6 6"/>
+            <text x="20" y="34" font-size="18">🌟</text>
+            <text x="124" y="34" font-size="18">✨</text>
+          </g>
         </svg>
       </div>
       <div class="critter-shadow" id="critterShadow"></div>
@@ -1460,15 +1525,31 @@
       { id: 'bag', icon: '🎒', name: '노란 책가방', desc: '등교하는 모범 찐빵', price: 6000, svgId: 'accBag' },
       { id: 'headphone', icon: '🎧', name: '네온 헤드폰', desc: '비트가 들려요', price: 7000, svgId: 'accHeadphone' },
       { id: 'crown', icon: '👑', name: '황금 왕관', desc: '최고의 찐빵 인증', price: 12000, svgId: 'accCrown' },
-      { id: 'angel', icon: '🪽', name: '천사 날개 세트', desc: '반짝이는 날개 + 링', price: 15000, svgId: 'accAngel' }
+      { id: 'angel', icon: '🪽', name: '천사 날개 세트', desc: '반짝이는 날개 + 링', price: 15000, svgId: 'accAngel' },
+      { id: 'cat', icon: '🐱', name: '고양이 귀', desc: '냥냥 귀여움 폭발', price: 3500, svgId: 'accCat' },
+      { id: 'beret', icon: '🎨', name: '화가 베레모', desc: '예술 감성 한 스푼', price: 4200, svgId: 'accBeret' },
+      { id: 'glasses', icon: '🤓', name: '똘똘이 안경', desc: '공부할 때 찰떡!', price: 4800, svgId: 'accGlasses' },
+      { id: 'flower', icon: '🌼', name: '데이지 꽃핀', desc: '상큼한 포인트 핀', price: 3200, svgId: 'accFlower' },
+      { id: 'wizard', icon: '🧙', name: '마법사 모자', desc: '신비한 마법 찐빵', price: 8500, svgId: 'accWizard' },
+      { id: 'gaming', icon: '🎮', name: 'RGB 게이밍 헤드셋', desc: '발로란트 에임 +10', price: 9500, svgId: 'accGaming' },
+      { id: 'cape', icon: '🦸', name: '히어로 망토', desc: '정의의 빨간 망토', price: 11000, svgId: 'accCape' },
+      { id: 'star', icon: '🌟', name: '별빛 후광', desc: '전설의 반짝임', price: 18000, svgId: 'accStar' }
     ];
 
     const BACKGROUNDS = [
       { id: 'sky', icon: '🌤️', name: '푸른 하늘 공원', desc: '상쾌한 기본 배경', price: 0, cls: '' },
       { id: 'cherry', icon: '🌸', name: '벚꽃 공원', desc: '분홍빛 봄날 피크닉', price: 2500, cls: 'bg-cherry' },
+      { id: 'sunset', icon: '🌅', name: '노을 지는 옥상', desc: '따뜻한 주황빛 하늘', price: 3000, cls: 'bg-sunset' },
       { id: 'beach', icon: '🏖️', name: '여름 바닷가', desc: '시원한 파도와 백사장', price: 3500, cls: 'bg-beach' },
+      { id: 'forest', icon: '🌲', name: '초록 숲속 캠핑', desc: '피톤치드 가득한 숲', price: 3500, cls: 'bg-forest' },
+      { id: 'autumn', icon: '🍁', name: '단풍 가득 가을길', desc: '노을빛 단풍 산책로', price: 4000, cls: 'bg-autumn' },
+      { id: 'snow', icon: '❄️', name: '눈 내리는 겨울', desc: '하얀 눈꽃 설원', price: 4500, cls: 'bg-snow' },
       { id: 'city', icon: '🌃', name: '네온 시티 야경', desc: '보랏빛 노을과 도시', price: 4500, cls: 'bg-city' },
-      { id: 'space', icon: '🚀', name: '우주 정거장', desc: '별빛 가득한 은하수', price: 6000, cls: 'bg-space' }
+      { id: 'cafe', icon: '☕', name: '따뜻한 감성 카페', desc: '라떼 향기 나는 공간', price: 5000, cls: 'bg-cafe' },
+      { id: 'space', icon: '🚀', name: '우주 정거장', desc: '별빛 가득한 은하수', price: 6000, cls: 'bg-space' },
+      { id: 'pcroom', icon: '🖥️', name: '사이버 PC방', desc: '네온 보라빛 게이밍룸', price: 6500, cls: 'bg-pcroom' },
+      { id: 'aurora', icon: '🌌', name: '북극 오로라 밤', desc: '에메랄드빛 신비한 밤', price: 8000, cls: 'bg-aurora' },
+      { id: 'golden', icon: '✨', name: '황금빛 궁전', desc: '최고급 럭셔리 배경', price: 15000, cls: 'bg-golden' }
     ];
 
     const LINES_PET = [
@@ -1870,14 +1951,77 @@
       { id: 'exp_s', icon: '🧪', name: '소형 EXP 물약', desc: '즉시 +150 EXP 획득', exp: 150, price: 3000 },
       { id: 'exp_m', icon: '⚗️', name: '중형 EXP 물약', desc: '즉시 +600 EXP 획득', exp: 600, price: 15000 },
       { id: 'exp_l', icon: '💎', name: '대형 EXP 부스터', desc: '즉시 +2,500 EXP 획득', exp: 2500, price: 75000 },
-      { id: 'exp_xl', icon: '👑', name: '전설의 EXP 비약', desc: '즉시 +10,000 EXP 획득', exp: 10000, price: 350000 }
+      { id: 'exp_xl', icon: '👑', name: '전설의 EXP 비약', desc: '즉시 +10,000 EXP 획득', exp: 10000, price: 350000 },
+      { id: 'exp_xxl', icon: '☄️', name: '은하수 EXP 성배', desc: '즉시 +30,000 EXP 획득', exp: 30000, price: 950000 },
+      { id: 'exp_god', icon: '🌌', name: '태초의 신 EXP 영약', desc: '즉시 +100,000 EXP 획득', exp: 100000, price: 2800000 }
     ];
 
     const COIN_PACKS = [
       { id: 'coin_s', icon: '🪙', name: '골드 강화 비약', desc: '터치 골드 +3 Lv 상승 (+150원)', lvUp: 3, price: 18000 },
       { id: 'coin_m', icon: '💰', name: '황금 대박 물약', desc: '터치 골드 +5 Lv 상승 (+250원)', lvUp: 5, price: 45000 },
-      { id: 'coin_l', icon: '💎', name: '재벌가 비약', desc: '터치 골드 +10 Lv 상승 (+500원)', lvUp: 10, price: 120000 }
+      { id: 'coin_l', icon: '💎', name: '재벌가 비약', desc: '터치 골드 +10 Lv 상승 (+500원)', lvUp: 10, price: 120000 },
+      { id: 'coin_xl', icon: '👑', name: '만수르 황금 비약', desc: '터치 골드 +20 Lv 상승 (+1,000원)', lvUp: 20, price: 220000 }
     ];
+
+    const SPECIAL_PACKS = [
+      { id: 'energy_full', icon: '⚡', name: '에너지 풀충전 물약', desc: '에너지 & 배부름 100% 즉시 회복', price: 1500 },
+      { id: 'mood_party', icon: '🎉', name: '기분 최고 폭죽', desc: '기분 100% + 보너스 500 EXP', price: 5000 },
+      { id: 'lucky_box', icon: '🎁', name: '럭키 랜덤 박스', desc: '3천~5만원 또는 대박 EXP 뽑기!', price: 10000 }
+    ];
+
+    function buySpecialPack(packId) {
+      const p = SPECIAL_PACKS.find(x => x.id === packId);
+      if (!p) return;
+      if (state.coins < p.price) {
+        showNoMoneyToast();
+        setSpeech(`돈이 부족해요! 💵${p.price.toLocaleString()}원이 필요해요 😢`);
+        return;
+      }
+      state.coins -= p.price;
+      if (packId === 'energy_full') {
+        playTone(680, 0.14);
+        state.energy = 100;
+        state.hunger = 100;
+        spawnPop('에너지 & 배부름 100%! ⚡', '#10b981');
+        setSpeech('우와! 에너지랑 배부름이 100% 꽉 찼어요! ⚡');
+        addDiary('⚡ 에너지 풀충전 물약 사용!');
+        saveKeys(['coins', 'energy', 'hunger']);
+      } else if (packId === 'mood_party') {
+        playTone(740, 0.14);
+        state.mood = 100;
+        gainExp(500);
+        spawnPop('기분 100% +500 EXP 🎉', '#f59e0b');
+        setSpeech('빵빠레~! 기분 최고에 500 EXP 보너스까지! 🎉');
+        addDiary('🎉 기분 최고 폭죽 사용! (+500 EXP)');
+        saveKeys(['coins', 'mood']);
+      } else if (packId === 'lucky_box') {
+        playTone(820, 0.16);
+        const r = Math.random();
+        if (r < 0.15) {
+          state.coins += 50000;
+          spawnPop('🎊 잭팟 +50,000원!!', '#eab308');
+          setSpeech('대박!! 럭키 박스에서 💵50,000원이 나왔어요!! 🎊');
+          addDiary('🎁 럭키 박스 잭팟! 💵50,000원 당첨!');
+        } else if (r < 0.45) {
+          state.coins += 20000;
+          spawnPop('🎉 +20,000원 당첨!', '#10b981');
+          setSpeech('와! 럭키 박스에서 💵20,000원이 나왔어요! 💰');
+          addDiary('🎁 럭키 박스 💵20,000원 당첨!');
+        } else if (r < 0.75) {
+          gainExp(2000);
+          spawnPop('✨ +2,000 EXP 대박!', '#3b82f6');
+          setSpeech('우와! 럭키 박스에서 +2,000 EXP가 쏟아졌어요! ✨');
+          addDiary('🎁 럭키 박스 +2,000 EXP 당첨!');
+        } else {
+          state.coins += 3000;
+          spawnPop('🪙 +3,000원', '#64748b');
+          setSpeech('럭키 박스에서 💵3,000원이 나왔어요! 다음엔 대박 노려봐요 😆');
+          addDiary('🎁 럭키 박스 💵3,000원 획득');
+        }
+        saveKeys(['coins']);
+      }
+      render();
+    }
 
     function buyCoinPack(packId) {
       const p = COIN_PACKS.find(x => x.id === packId);
@@ -2645,6 +2789,24 @@
           btn.className = 'buy-btn' + (isMax ? ' equipped' : '');
           btn.textContent = isMax ? 'MAX 달성' : `${p.price.toLocaleString()}원`;
           btn.onclick = () => buyCoinPack(p.id);
+          card.appendChild(btn);
+          ul.appendChild(card);
+        });
+
+        SPECIAL_PACKS.forEach(p => {
+          const card = document.createElement('div');
+          card.className = 'item-card';
+          card.style.background = 'linear-gradient(135deg,#fff7ed,#ffedd5)';
+          card.style.borderColor = '#fdba74';
+          card.innerHTML = `
+            <span class="item-ico">${p.icon}</span>
+            <div class="item-name">${p.name}</div>
+            <div class="item-desc">${p.desc}</div>
+          `;
+          const btn = document.createElement('button');
+          btn.className = 'buy-btn';
+          btn.textContent = `${p.price.toLocaleString()}원`;
+          btn.onclick = () => buySpecialPack(p.id);
           card.appendChild(btn);
           ul.appendChild(card);
         });

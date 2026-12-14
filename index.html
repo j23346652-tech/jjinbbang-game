@@ -1080,7 +1080,7 @@
       <div class="minigame-layer" id="gameMenuLayer">
         <div class="mg-hud">
           <span>🎮 게임 메뉴</span>
-          <button class="mg-btn" style="flex:0;padding:4px 10px;font-size:12px;" onclick="closeGames()">닫기</button>
+          <button class="mg-btn" aria-label="닫기" style="flex:0;width:30px;height:30px;padding:0 !important;display:flex;align-items:center;justify-content:center;font-size:14px !important;" onclick="closeGames()">✕</button>
         </div>
         <div class="game-menu-grid">
           <button class="game-choice-btn" onclick="startValGame()">
@@ -1143,7 +1143,7 @@
       <div class="minigame-layer friend-layer" id="friendLayer">
         <div class="mg-hud">
           <span style="color:#0f766e;">🧑‍🤝‍🧑 친구랑 놀기</span>
-          <button class="mg-btn" style="flex:0;padding:4px 10px;font-size:12px;" onclick="closeGames()">닫기</button>
+          <button class="mg-btn" aria-label="닫기" style="flex:0;width:30px;height:30px;padding:0 !important;display:flex;align-items:center;justify-content:center;font-size:14px !important;" onclick="closeGames()">✕</button>
         </div>
         <div class="friend-stage">
           <div class="friend-pickles">
@@ -1164,7 +1164,7 @@
       <div class="minigame-layer food-layer" id="foodLayer">
         <div class="mg-hud">
           <span style="color:#d96b14;">🍚 오늘 뭐 먹을까요?</span>
-          <button class="mg-btn" style="flex:0;padding:4px 10px;font-size:12px;" onclick="closeGames()">닫기</button>
+          <button class="mg-btn" aria-label="닫기" style="flex:0;width:30px;height:30px;padding:0 !important;display:flex;align-items:center;justify-content:center;font-size:14px !important;" onclick="closeGames()">✕</button>
         </div>
         <div class="study-grid">
           <button class="food-btn" onclick="eatFood('🍲', '뜨끈한 국밥', 35, 15, 24, 600)">
@@ -1194,7 +1194,7 @@
       <div class="minigame-layer study-layer" id="studyLayer">
         <div class="mg-hud">
           <span style="color:#2563eb;">📚 무슨 과목 공부할까요?</span>
-          <button class="mg-btn" style="flex:0;padding:4px 10px;font-size:12px;" onclick="closeGames()">닫기</button>
+          <button class="mg-btn" aria-label="닫기" style="flex:0;width:30px;height:30px;padding:0 !important;display:flex;align-items:center;justify-content:center;font-size:14px !important;" onclick="closeGames()">✕</button>
         </div>
         <div class="study-grid">
           <button class="study-btn" onclick="doStudy('📐', '수학', 15, 34, 800)">
@@ -1298,7 +1298,7 @@
     <div class="settings-modal">
       <div class="settings-head">
         <span>⚙️ 설정</span>
-        <button class="settings-close" onclick="closeSettings()">닫기</button>
+        <button class="settings-close" aria-label="닫기" style="width:30px;height:30px;padding:0;display:flex;align-items:center;justify-content:center;font-size:14px;" onclick="closeSettings()">✕</button>
       </div>
       <div class="vol-row">
         <div class="vol-top">

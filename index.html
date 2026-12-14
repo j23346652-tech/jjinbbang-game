@@ -1388,7 +1388,7 @@
       touchLv: 'jjinbbang_touch_lv'
     };
 
-    const MAX_LV = 100;
+    const MAX_LV = 500;
     const BASE_LEVELS = [
       { lv: 1, name: '아기 찐빵', need: 100, scale: 0.88 },
       { lv: 2, name: '통통 찐빵', need: 140, scale: 0.94 },
@@ -1403,18 +1403,19 @@
     ];
     const TIER_TITLES = [
       '수련생 찐빵', '모험가 찐빵', '에이스 찐빵', '베테랑 찐빵',
-      '챔피언 찐빵', '그랜드마스터 찐빵', '신화 찐빵', '초월 찐빵', '레디언트 찐빵'
+      '챔피언 찐빵', '그랜드마스터 찐빵', '신화 찐빵', '초월 찐빵',
+      '레디언트 찐빵', '은하수 찐빵', '코스믹 찐빵', '임페리얼 찐빵', '절대자 찐빵'
     ];
     const LEVELS = Array.from({ length: MAX_LV }, (_, idx) => {
       const lv = idx + 1;
       if (lv <= 10) return BASE_LEVELS[idx];
-      if (lv === MAX_LV) return { lv: 100, name: '궁극의 갓찐빵', need: 99999, scale: 1.32 };
-      const tier = Math.min(TIER_TITLES.length - 1, Math.floor((lv - 11) / 10));
+      if (lv === MAX_LV) return { lv: 500, name: '태초의 신 찐빵', need: 999999, scale: 1.32 };
+      const tier = Math.min(TIER_TITLES.length - 1, Math.floor((lv - 11) / 38));
       return {
         lv,
         name: TIER_TITLES[tier],
         need: 950 + (lv - 10) * 120,
-        scale: Math.min(1.32, +(1.28 + (lv - 10) * 0.0005).toFixed(4))
+        scale: Math.min(1.32, +(1.28 + (lv - 10) * 0.0001).toFixed(4))
       };
     });
 
@@ -1834,7 +1835,7 @@
       const p = EXP_PACKS.find(x => x.id === packId);
       if (!p) return;
       if (state.lv >= MAX_LV) {
-        setSpeech('이미 최고 레벨(Lv.100)이에요! 👑');
+        setSpeech(`이미 최고 레벨(Lv.${MAX_LV})이에요! 👑`);
         return;
       }
       if (state.coins < p.price) {

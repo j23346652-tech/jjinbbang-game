@@ -1378,7 +1378,8 @@
       bornDate: 'jjinbbang_born_date'
     };
 
-    const LEVELS = [
+    const MAX_LV = 100;
+    const BASE_LEVELS = [
       { lv: 1, name: '아기 찐빵', need: 100, scale: 0.88 },
       { lv: 2, name: '통통 찐빵', need: 140, scale: 0.94 },
       { lv: 3, name: '호기심 찐빵', need: 190, scale: 1.0 },
@@ -1388,8 +1389,24 @@
       { lv: 7, name: '전설의 찐빵', need: 500, scale: 1.16 },
       { lv: 8, name: '우주 찐빵', need: 650, scale: 1.2 },
       { lv: 9, name: '마스터 찐빵', need: 800, scale: 1.24 },
-      { lv: 10, name: '완전체 찐빵', need: 9999, scale: 1.28 }
+      { lv: 10, name: '완전체 찐빵', need: 950, scale: 1.28 }
     ];
+    const TIER_TITLES = [
+      '수련생 찐빵', '모험가 찐빵', '에이스 찐빵', '베테랑 찐빵',
+      '챔피언 찐빵', '그랜드마스터 찐빵', '신화 찐빵', '초월 찐빵', '레디언트 찐빵'
+    ];
+    const LEVELS = Array.from({ length: MAX_LV }, (_, idx) => {
+      const lv = idx + 1;
+      if (lv <= 10) return BASE_LEVELS[idx];
+      if (lv === MAX_LV) return { lv: 100, name: '궁극의 갓찐빵', need: 99999, scale: 1.32 };
+      const tier = Math.min(TIER_TITLES.length - 1, Math.floor((lv - 11) / 10));
+      return {
+        lv,
+        name: TIER_TITLES[tier],
+        need: 950 + (lv - 10) * 120,
+        scale: Math.min(1.32, +(1.28 + (lv - 10) * 0.0005).toFixed(4))
+      };
+    });
 
     const ACCESSORIES = [
       { id: 'ribbon', icon: '🎀', name: '핑크 리본', desc: '귀여움 +100% 상승', price: 3000, svgId: 'accRibbon' },
@@ -1768,7 +1785,7 @@
     function gainExp(amount) {
       state.exp += amount;
       let leveled = false;
-      while (state.lv < 10) {
+      while (state.lv < MAX_LV) {
         const need = LEVELS[state.lv - 1].need;
         if (state.exp >= need) {
           state.exp -= need;
@@ -2318,14 +2335,14 @@
     }
 
     function render() {
-      const info = LEVELS[state.lv - 1];
+      const info = LEVELS[Math.min(MAX_LV, Math.max(1, state.lv)) - 1];
       document.getElementById('lvBadge').textContent = `Lv.${state.lv} ${info.name}`;
       document.getElementById('coinText').textContent = state.coins.toLocaleString() + '원';
       const aliveEl = document.getElementById('aliveDday');
       if (aliveEl) aliveEl.textContent = `D+${getAliveDays()}`;
 
-      const expPct = state.lv >= 10 ? 100 : Math.min(100, Math.round((state.exp / info.need) * 100));
-      document.getElementById('expLabel').textContent = state.lv >= 10 ? 'MAX Lv.10' : `EXP ${state.exp}/${info.need}`;
+      const expPct = state.lv >= MAX_LV ? 100 : Math.min(100, Math.round((state.exp / info.need) * 100));
+      document.getElementById('expLabel').textContent = state.lv >= MAX_LV ? `MAX Lv.${MAX_LV}` : `EXP ${state.exp}/${info.need}`;
       document.getElementById('expBar').style.width = expPct + '%';
 
       document.getElementById('hungerVal').textContent = state.hunger + '%';

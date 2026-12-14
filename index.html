@@ -1252,7 +1252,7 @@
       <button class="act-btn" onclick="openGameMenu()">
         <span class="ico">🎮</span>
         <span class="lbl">게임 하기</span>
-        <span class="sub">발로·배그·친구</span>
+        <span class="sub">발로·친구</span>
       </button>
       <button class="act-btn" onclick="openStudyMenu()">
         <span class="ico">📚</span>
@@ -1262,7 +1262,7 @@
       <button class="act-btn" onclick="napAction()">
         <span class="ico">😴</span>
         <span class="lbl">낮잠 자기</span>
-        <span class="sub">1초당 ⚡+10</span>
+        <span class="sub">2초당 ⚡+10</span>
       </button>
     </div>
 
@@ -1817,7 +1817,7 @@
       isSleeping = true;
       document.getElementById('stage').classList.add('night-mode');
       setExpression('sleep');
-      setSpeech('Zzz... 1초에 ⚡10씩 충전 중! (터치하면 일어나요)');
+      setSpeech('Zzz... 2초당 ⚡10씩 충전 중! (터치하면 일어나요)');
       render();
 
       clearInterval(sleepTimer);
@@ -1831,7 +1831,7 @@
           clearInterval(sleepTimer);
           setTimeout(() => { if (isSleeping) wakeUp(); }, 400);
         }
-      }, 1000);
+      }, 2000);
     }
 
     function wakeUp() {

@@ -1911,8 +1911,9 @@
       playTone(760, 0.14);
       state.coins -= cost;
       state.coinLv = cLv + 1;
-      addDiary(`💵 터치 골드 강화 Lv.${state.coinLv} 달성! (터치당 +${(200 * state.coinLv).toLocaleString()}원)`);
-      setSpeech(`터치 골드 강화 완료! 이제 한 번 만질 때마다 💵${(200 * state.coinLv).toLocaleString()}원! 💰`);
+      const nextCoin = 200 + (state.coinLv - 1) * 100;
+      addDiary(`💵 터치 골드 강화 Lv.${state.coinLv} 달성! (터치당 +${nextCoin.toLocaleString()}원)`);
+      setSpeech(`터치 골드 강화 완료! 이제 한 번 만질 때마다 💵${nextCoin.toLocaleString()}원! 💰`);
       saveKeys(['coins', 'coinLv']);
       render();
     }
@@ -1925,7 +1926,7 @@
       playTone(520, 0.08);
       setExpression('happy');
       state.mood = clamp(state.mood + 4, 0, 100);
-      const touchCoin = 200 * (state.coinLv || 1);
+      const touchCoin = 200 + ((state.coinLv || 1) - 1) * 100;
       const touchExp = 5 * (state.touchLv || 1);
       state.coins += touchCoin;
       gainExp(touchExp);
@@ -2535,6 +2536,8 @@
         const cLv = state.coinLv || 1;
         const isMaxCoin = cLv >= 50;
         const coinCost = 2000 * cLv;
+        const curCoin = 200 + (cLv - 1) * 100;
+        const nxtCoin = 200 + cLv * 100;
         const coinCard = document.createElement('div');
         coinCard.className = 'item-card';
         coinCard.style.gridColumn = '1 / -1';
@@ -2543,7 +2546,7 @@
         coinCard.innerHTML = `
           <span class="item-ico">💵</span>
           <div class="item-name">터치 골드 강화 (Lv.${cLv}/50)</div>
-          <div class="item-desc">현재 터치당 +${(200 * cLv).toLocaleString()}원${isMaxCoin ? ' · 최고 단계!' : ` → 강화 시 +${(200 * (cLv + 1)).toLocaleString()}원`}</div>
+          <div class="item-desc">현재 터치당 +${curCoin.toLocaleString()}원${isMaxCoin ? ' · 최고 단계!' : ` → 강화 시 +${nxtCoin.toLocaleString()}원`}</div>
         `;
         const coinBtn = document.createElement('button');
         coinBtn.className = 'buy-btn' + (isMaxCoin ? ' equipped' : '');

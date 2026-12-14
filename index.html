@@ -1911,7 +1911,7 @@
       playTone(760, 0.14);
       state.coins -= cost;
       state.coinLv = cLv + 1;
-      const nextCoin = 200 + (state.coinLv - 1) * 100;
+      const nextCoin = 200 + (state.coinLv - 1) * 50;
       addDiary(`💵 터치 골드 강화 Lv.${state.coinLv} 달성! (터치당 +${nextCoin.toLocaleString()}원)`);
       setSpeech(`터치 골드 강화 완료! 이제 한 번 만질 때마다 💵${nextCoin.toLocaleString()}원! 💰`);
       saveKeys(['coins', 'coinLv']);
@@ -1926,7 +1926,7 @@
       playTone(520, 0.08);
       setExpression('happy');
       state.mood = clamp(state.mood + 4, 0, 100);
-      const touchCoin = 200 + ((state.coinLv || 1) - 1) * 100;
+      const touchCoin = 200 + ((state.coinLv || 1) - 1) * 50;
       const touchExp = 5 * (state.touchLv || 1);
       state.coins += touchCoin;
       gainExp(touchExp);
@@ -2536,8 +2536,8 @@
         const cLv = state.coinLv || 1;
         const isMaxCoin = cLv >= 50;
         const coinCost = 2000 * cLv;
-        const curCoin = 200 + (cLv - 1) * 100;
-        const nxtCoin = 200 + cLv * 100;
+        const curCoin = 200 + (cLv - 1) * 50;
+        const nxtCoin = 200 + cLv * 50;
         const coinCard = document.createElement('div');
         coinCard.className = 'item-card';
         coinCard.style.gridColumn = '1 / -1';

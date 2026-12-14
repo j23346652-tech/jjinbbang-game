@@ -1375,7 +1375,8 @@
       diary: 'jjinbbang_diary',
       lastTs: 'jjinbbang_last_ts',
       bornDate: 'jjinbbang_born_date',
-      touchLv: 'jjinbbang_touch_lv'
+      touchLv: 'jjinbbang_touch_lv',
+      coinLv: 'jjinbbang_coin_lv'
     };
 
     const MAX_LV = 500;
@@ -1448,7 +1449,8 @@
       equipBg: 'sky',
       diary: [],
       bornDate: '',
-      touchLv: 1
+      touchLv: 1,
+      coinLv: 1
     };
 
     let isSleeping = false;
@@ -1466,6 +1468,8 @@
         if (!isNaN(lv)) state.lv = Math.max(1, Math.min(MAX_LV, lv));
         const tlv = parseInt(localStorage.getItem(K.touchLv), 10);
         if (!isNaN(tlv)) state.touchLv = Math.max(1, Math.min(50, tlv));
+        const clv = parseInt(localStorage.getItem(K.coinLv), 10);
+        if (!isNaN(clv)) state.coinLv = Math.max(1, Math.min(50, clv));
         const exp = parseInt(localStorage.getItem(K.exp), 10);
         if (!isNaN(exp)) state.exp = Math.max(0, exp);
         const coins = parseInt(localStorage.getItem(K.coins), 10);
@@ -1550,6 +1554,7 @@
         diary: (state.diary || []).slice(0, 12),
         bornDate: state.bornDate || getTodayKey(),
         touchLv: state.touchLv || 1,
+        coinLv: state.coinLv || 1,
         lastTs: Date.now()
       };
     }
@@ -1559,6 +1564,7 @@
       try {
         if (typeof snap.lv === 'number') state.lv = Math.max(1, Math.min(MAX_LV, snap.lv));
         if (typeof snap.touchLv === 'number') state.touchLv = Math.max(1, Math.min(50, snap.touchLv));
+        if (typeof snap.coinLv === 'number') state.coinLv = Math.max(1, Math.min(50, snap.coinLv));
         if (typeof snap.exp === 'number') state.exp = Math.max(0, snap.exp);
         if (typeof snap.coins === 'number') state.coins = Math.max(0, snap.coins);
         if (typeof snap.hunger === 'number') state.hunger = clamp(snap.hunger, 0, 100);
@@ -1583,6 +1589,7 @@
         localStorage.setItem(K.diary, JSON.stringify(state.diary));
         localStorage.setItem(K.bornDate, state.bornDate);
         localStorage.setItem(K.touchLv, String(state.touchLv));
+        localStorage.setItem(K.coinLv, String(state.coinLv));
         if (snap.lastTs) localStorage.setItem(K.lastTs, String(snap.lastTs));
         return true;
       } catch (e) { return false; }
@@ -1665,6 +1672,7 @@
         if (keys.includes('diary')) localStorage.setItem(K.diary, JSON.stringify(state.diary));
         if (keys.includes('bornDate')) localStorage.setItem(K.bornDate, state.bornDate);
         if (keys.includes('touchLv')) localStorage.setItem(K.touchLv, String(state.touchLv));
+        if (keys.includes('coinLv')) localStorage.setItem(K.coinLv, String(state.coinLv));
         localStorage.setItem(K.lastTs, String(Date.now()));
         localStorage.setItem('jjinbbang_has_saved', '1');
         const snap = makeSnapshot();
@@ -1855,6 +1863,23 @@
       render();
     }
 
+    function upgradeCoinTouch() {
+      const cLv = state.coinLv || 1;
+      if (cLv >= 50) return;
+      const cost = 2000 * cLv;
+      if (state.coins < cost) {
+        setSpeech(`돈이 부족해요! 💵${cost.toLocaleString()}원이 필요해요 😢`);
+        return;
+      }
+      playTone(760, 0.14);
+      state.coins -= cost;
+      state.coinLv = cLv + 1;
+      addDiary(`💵 터치 골드 강화 Lv.${state.coinLv} 달성! (터치당 +${(200 * state.coinLv).toLocaleString()}원)`);
+      setSpeech(`터치 골드 강화 완료! 이제 한 번 만질 때마다 💵${(200 * state.coinLv).toLocaleString()}원! 💰`);
+      saveKeys(['coins', 'coinLv']);
+      render();
+    }
+
     function petCritter() {
       if (isSleeping) {
         wakeUp();
@@ -1863,10 +1888,11 @@
       playTone(520, 0.08);
       setExpression('happy');
       state.mood = clamp(state.mood + 4, 0, 100);
-      state.coins += 200;
+      const touchCoin = 200 * (state.coinLv || 1);
       const touchExp = 5 * (state.touchLv || 1);
+      state.coins += touchCoin;
       gainExp(touchExp);
-      spawnPop(`+${touchExp} EXP · 💵200원`, '#ff5c8a');
+      spawnPop(`+${touchExp} EXP · 💵${touchCoin.toLocaleString()}원`, '#ff5c8a');
       setSpeech(LINES_PET[Math.floor(Math.random() * LINES_PET.length)]);
       saveKeys(['lv', 'exp', 'coins', 'mood']);
       render();
@@ -2465,6 +2491,26 @@
         upBtn.onclick = upgradeTouchExp;
         upCard.appendChild(upBtn);
         ul.appendChild(upCard);
+
+        const cLv = state.coinLv || 1;
+        const isMaxCoin = cLv >= 50;
+        const coinCost = 2000 * cLv;
+        const coinCard = document.createElement('div');
+        coinCard.className = 'item-card';
+        coinCard.style.gridColumn = '1 / -1';
+        coinCard.style.background = 'linear-gradient(135deg,#ecfdf5,#d1fae5)';
+        coinCard.style.borderColor = '#6ee7b7';
+        coinCard.innerHTML = `
+          <span class="item-ico">💵</span>
+          <div class="item-name">터치 골드 강화 (Lv.${cLv}/50)</div>
+          <div class="item-desc">현재 터치당 +${(200 * cLv).toLocaleString()}원${isMaxCoin ? ' · 최고 단계!' : ` → 강화 시 +${(200 * (cLv + 1)).toLocaleString()}원`}</div>
+        `;
+        const coinBtn = document.createElement('button');
+        coinBtn.className = 'buy-btn' + (isMaxCoin ? ' equipped' : '');
+        coinBtn.textContent = isMaxCoin ? 'MAX 달성' : `강화하기 · ${coinCost.toLocaleString()}원`;
+        coinBtn.onclick = upgradeCoinTouch;
+        coinCard.appendChild(coinBtn);
+        ul.appendChild(coinCard);
 
         EXP_PACKS.forEach(p => {
           const card = document.createElement('div');

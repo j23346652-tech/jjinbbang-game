@@ -961,6 +961,28 @@
       font-weight: 700;
       cursor: pointer;
     }
+    .toast-msg {
+      position: fixed;
+      top: 46%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.92);
+      background: rgba(15, 23, 42, 0.9);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 15px;
+      padding: 13px 22px;
+      border-radius: 999px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.32);
+      z-index: 999;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.16s ease, transform 0.16s ease;
+      white-space: nowrap;
+    }
+    .toast-msg.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
   </style>
 </head>
 <body>
@@ -1825,6 +1847,18 @@
       { id: 'exp_xl', icon: '👑', name: '전설의 EXP 비약', desc: '즉시 +10,000 EXP 획득', exp: 10000, price: 350000 }
     ];
 
+    let toastTimer = null;
+    function showNoMoneyToast() {
+      const el = document.getElementById('toastMsg');
+      if (!el) return;
+      el.textContent = '돈이 부족해요..ㅠ_ㅠ';
+      el.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('show');
+      }, 1500);
+    }
+
     function buyExpPack(packId) {
       const p = EXP_PACKS.find(x => x.id === packId);
       if (!p) return;
@@ -1833,6 +1867,7 @@
         return;
       }
       if (state.coins < p.price) {
+        showNoMoneyToast();
         setSpeech(`돈이 부족해요! 💵${p.price.toLocaleString()}원이 필요해요 😢`);
         return;
       }
@@ -1851,6 +1886,7 @@
       if (tLv >= 50) return;
       const cost = 1500 * tLv;
       if (state.coins < cost) {
+        showNoMoneyToast();
         setSpeech(`돈이 부족해요! 💵${cost.toLocaleString()}원이 필요해요 😢`);
         return;
       }
@@ -1868,6 +1904,7 @@
       if (cLv >= 50) return;
       const cost = 2000 * cLv;
       if (state.coins < cost) {
+        showNoMoneyToast();
         setSpeech(`돈이 부족해요! 💵${cost.toLocaleString()}원이 필요해요 😢`);
         return;
       }
@@ -2150,6 +2187,7 @@
 
     function buyShopConsumable(name, price, expGain, fullGain, engGain, moodGain, ico) {
       if (state.coins < price) {
+        showNoMoneyToast();
         setSpeech(`${name} 사려면 ${price.toLocaleString()}원이 필요해요! 게임이나 공부로 벌어와요 💵`);
         return;
       }
@@ -2168,7 +2206,7 @@
     }
 
     function buyEnergyJelly() {
-      if (state.coins < 2000) { setSpeech('2,000원이 필요해요 💵'); return; }
+      if (state.coins < 2000) { showNoMoneyToast(); setSpeech('2,000원이 필요해요 💵'); return; }
       state.coins -= 2000;
       state.energy = 100;
       playTone(680, 0.15);
@@ -2189,6 +2227,7 @@
         render();
       } else {
         if (state.coins < item.price) {
+          showNoMoneyToast();
           setSpeech(`${item.name}은 ${item.price.toLocaleString()}원이 필요해요! 💵`);
           return;
         }
@@ -2214,6 +2253,7 @@
         render();
       } else {
         if (state.coins < bg.price) {
+          showNoMoneyToast();
           setSpeech(`${bg.name}은 ${bg.price.toLocaleString()}원이 필요해요! 💵`);
           return;
         }
@@ -2563,5 +2603,6 @@
 
     loadState();
   </script>
+  <div id="toastMsg" class="toast-msg">돈이 부족해요..ㅠ_ㅠ</div>
 </body>
 </html>

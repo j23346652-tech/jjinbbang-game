@@ -1847,6 +1847,36 @@
       { id: 'exp_xl', icon: '👑', name: '전설의 EXP 비약', desc: '즉시 +10,000 EXP 획득', exp: 10000, price: 350000 }
     ];
 
+    const COIN_PACKS = [
+      { id: 'coin_s', icon: '🪙', name: '골드 강화 비약', desc: '터치 골드 +3 Lv 상승 (+150원)', lvUp: 3, price: 18000 },
+      { id: 'coin_m', icon: '💰', name: '황금 대박 물약', desc: '터치 골드 +5 Lv 상승 (+250원)', lvUp: 5, price: 45000 },
+      { id: 'coin_l', icon: '💎', name: '재벌가 비약', desc: '터치 골드 +10 Lv 상승 (+500원)', lvUp: 10, price: 120000 }
+    ];
+
+    function buyCoinPack(packId) {
+      const p = COIN_PACKS.find(x => x.id === packId);
+      if (!p) return;
+      const curLv = state.coinLv || 1;
+      if (curLv >= 50) {
+        setSpeech('터치 골드 강화가 이미 최고 단계(Lv.50)예요! 💰');
+        return;
+      }
+      if (state.coins < p.price) {
+        showNoMoneyToast();
+        setSpeech(`돈이 부족해요! 💵${p.price.toLocaleString()}원이 필요해요 😢`);
+        return;
+      }
+      playTone(760, 0.14);
+      state.coins -= p.price;
+      state.coinLv = Math.min(50, curLv + p.lvUp);
+      const nextCoin = 200 + (state.coinLv - 1) * 50;
+      spawnPop(`터치 골드 Lv.${state.coinLv}!`, '#10b981');
+      addDiary(`💰 ${p.name} 사용! (터치 골드 Lv.${state.coinLv}, +${nextCoin.toLocaleString()}원)`);
+      setSpeech(`${p.name} 꿀꺽! 이제 터치당 💵${nextCoin.toLocaleString()}원! 💰`);
+      saveKeys(['coins', 'coinLv']);
+      render();
+    }
+
     let toastTimer = null;
     function showNoMoneyToast() {
       const el = document.getElementById('toastMsg');
@@ -2567,6 +2597,25 @@
           btn.className = 'buy-btn';
           btn.textContent = `${p.price.toLocaleString()}원`;
           btn.onclick = () => buyExpPack(p.id);
+          card.appendChild(btn);
+          ul.appendChild(card);
+        });
+
+        COIN_PACKS.forEach(p => {
+          const isMax = (state.coinLv || 1) >= 50;
+          const card = document.createElement('div');
+          card.className = 'item-card';
+          card.style.background = 'linear-gradient(135deg,#f0fdf4,#dcfce7)';
+          card.style.borderColor = '#86efac';
+          card.innerHTML = `
+            <span class="item-ico">${p.icon}</span>
+            <div class="item-name">${p.name}</div>
+            <div class="item-desc">${p.desc}</div>
+          `;
+          const btn = document.createElement('button');
+          btn.className = 'buy-btn' + (isMax ? ' equipped' : '');
+          btn.textContent = isMax ? 'MAX 달성' : `${p.price.toLocaleString()}원`;
+          btn.onclick = () => buyCoinPack(p.id);
           card.appendChild(btn);
           ul.appendChild(card);
         });

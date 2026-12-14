@@ -1,0 +1,2090 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="찐빵이 키우기" />
+  <meta name="theme-color" content="#d6eaff" />
+  <meta name="description" content="찐빵이 키우기 - 밥 주고 놀아 주면서 찐빵이를 키우는 미니 게임" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <title>찐빵이 키우기</title>
+  <style>
+    :root {
+      --bg: #f5f8ff;
+      --bg-sky-top: #d6eaff;
+      --bg-sky-bot: #f7fbff;
+      --card: #ffffff;
+      --card-sub: #f1f6ff;
+      --text: #1a2333;
+      --text-sub: #64748b;
+      --border: #e3ecf8;
+      --accent: #3b7bff;
+      --accent-soft: #eaf1ff;
+      --orange: #ff8a2b;
+      --orange-soft: #fff4ea;
+      --green: #16b877;
+      --pink: #ff5c8a;
+      --gold: #f5b301;
+      --shadow: 0 6px 20px rgba(38, 78, 150, 0.06);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100%;
+      overflow-x: hidden;
+    }
+
+    .app {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 12px 14px calc(24px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 2px;
+    }
+    .title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .game-title {
+      font-family: 'Jua', 'Pretendard', sans-serif;
+      font-size: 16px;
+      margin: 0;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+    .lv-badge {
+      background: var(--accent);
+      color: #fff;
+      font-family: 'Jua', sans-serif;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      box-shadow: 0 3px 10px rgba(59, 123, 255, 0.3);
+    }
+    .coin-pill {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 12px;
+      white-space: nowrap;
+      box-shadow: var(--shadow);
+    }
+
+    /* Status bars */
+    .stats-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .exp-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+    .exp-row strong { color: var(--text); font-size: 13px; min-width: 58px; }
+    .bar-track {
+      flex: 1;
+      height: 10px;
+      background: var(--card-sub);
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s cubic-bezier(.22,1,.36,1);
+    }
+    .fill-exp { background: linear-gradient(90deg, #5a94ff, #3b7bff); }
+    .fill-hunger { background: linear-gradient(90deg, #ffa852, #ff7b1c); }
+    .fill-energy { background: linear-gradient(90deg, #2cd98e, #15b371); }
+    .fill-energy.low { background: linear-gradient(90deg, #ff7a59, #ff4757); }
+    .fill-mood { background: linear-gradient(90deg, #ff7aa0, #ff477e); }
+
+    .mini-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+    .mini-bar-item {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .mini-bar-lbl {
+      font-size: 12px;
+      color: var(--text-sub);
+      font-weight: 700;
+      min-width: 64px;
+      white-space: nowrap;
+    }
+    .mini-bar-val {
+      font-size: 12px;
+      color: var(--text);
+      font-weight: 700;
+      min-width: 36px;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    /* Stage */
+    .stage {
+      position: relative;
+      height: 280px;
+      border-radius: 24px;
+      background: linear-gradient(180deg, var(--bg-sky-top) 0%, var(--bg-sky-bot) 74%, #ddf2da 74%, #cde9ca 100%);
+      border: 1.5px solid var(--border);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      touch-action: manipulation;
+    }
+    .stage.night-mode {
+      background: linear-gradient(180deg, #1b2847 0%, #273b66 74%, #223532 74%, #1a2926 100%) !important;
+    }
+    .stage.bg-cherry {
+      background: linear-gradient(180deg, #ffd6e7 0%, #fff0f6 74%, #f9d5e5 74%, #f4bed6 100%);
+    }
+    .stage.bg-beach {
+      background: linear-gradient(180deg, #8ee3ff 0%, #d4f5ff 55%, #38bdf8 55%, #0284c7 74%, #fde68a 74%, #fcd34d 100%);
+    }
+    .stage.bg-city {
+      background: linear-gradient(180deg, #311042 0%, #6d28d9 48%, #f472b6 74%, #1e1b4b 74%, #0f172a 100%);
+    }
+    .stage.bg-space {
+      background: linear-gradient(180deg, #090d16 0%, #1e1b4b 55%, #312e81 74%, #1e293b 74%, #0f172a 100%);
+    }
+    .mute-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 8px;
+      font-size: 13px;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      flex-shrink: 0;
+    }
+    .settings-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 20px;
+    }
+    .settings-overlay.active { display: flex; }
+    .settings-modal {
+      width: 100%;
+      max-width: 360px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .settings-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: 'Jua', sans-serif;
+      font-size: 18px;
+    }
+    .settings-close {
+      border: none;
+      background: var(--card-sub);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .vol-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: var(--card-sub);
+      padding: 12px;
+      border-radius: 14px;
+    }
+    .vol-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .vol-slider {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .credit-txt {
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    .cloud {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 999px;
+      filter: blur(0.5px);
+      animation: drift 18s linear infinite;
+    }
+    @keyframes drift {
+      from { transform: translateX(-80px); }
+      to { transform: translateX(560px); }
+    }
+
+    .speech-bubble {
+      position: absolute;
+      top: 16px;
+      max-width: 82%;
+      background: var(--card);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 16px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.1);
+      border: 1px solid var(--border);
+      z-index: 5;
+      text-align: center;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+    .speech-bubble::after {
+      content: "";
+      position: absolute;
+      bottom: -6px;
+      left: 50%;
+      transform: translateX(-50%) rotate(45deg);
+      width: 10px;
+      height: 10px;
+      background: var(--card);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    @keyframes steamUp {
+      0% { transform: translateY(4px) scale(0.9); opacity: 0; }
+      40% { opacity: 0.7; }
+      100% { transform: translateY(-16px) scale(1.15); opacity: 0; }
+    }
+    .steam-1 { animation: steamUp 2.6s ease-in-out infinite; }
+    .steam-2 { animation: steamUp 2.6s ease-in-out 0.9s infinite; }
+    .steam-3 { animation: steamUp 2.6s ease-in-out 1.7s infinite; }
+
+    .critter-wrap {
+      position: relative;
+      z-index: 4;
+      margin-top: 34px;
+      cursor: pointer;
+      transition: transform 0.16s cubic-bezier(.34,1.56,.64,1);
+    }
+    .critter-wrap.idle {
+      animation: floaty 2.8s ease-in-out infinite;
+    }
+    .critter-wrap.flying {
+      animation: flyspin 1.1s ease-in-out infinite;
+    }
+    .critter-wrap.eating {
+      animation: chomp 0.4s ease-in-out 2;
+    }
+    .critter-wrap:active {
+      transform: scale(1.12, 0.88);
+    }
+    @keyframes floaty {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+    @keyframes flyspin {
+      0%, 100% { transform: translateY(-18px) rotate(-5deg); }
+      50% { transform: translateY(-34px) rotate(5deg); }
+    }
+    @keyframes chomp {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.14, 0.92); }
+    }
+
+    .critter-shadow {
+      width: 96px;
+      height: 16px;
+      background: rgba(20, 40, 80, 0.14);
+      border-radius: 50%;
+      margin-top: -6px;
+      z-index: 2;
+      transition: transform 0.3s;
+    }
+
+    .float-pop {
+      position: absolute;
+      font-family: 'Jua', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      pointer-events: none;
+      z-index: 10;
+      animation: popUp 0.9s ease-out forwards;
+      text-shadow: 0 2px 6px rgba(255,255,255,0.8);
+    }
+    @keyframes popUp {
+      0% { opacity: 1; transform: translateY(0) scale(0.8); }
+      40% { opacity: 1; transform: translateY(-24px) scale(1.1); }
+      100% { opacity: 0; transform: translateY(-54px) scale(0.95); }
+    }
+
+    /* Mini-game overlay inside stage */
+    .minigame-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      background: linear-gradient(180deg, rgba(20, 45, 95, 0.86), rgba(34, 72, 145, 0.92));
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 12px;
+      color: #fff;
+    }
+    .minigame-layer.active { display: flex; }
+    .mg-hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: 'Jua', sans-serif;
+      font-size: 16px;
+    }
+    .mg-arena {
+      position: relative;
+      flex: 1;
+      overflow: hidden;
+      touch-action: none;
+    }
+    .mg-item {
+      position: absolute;
+      font-size: 24px;
+      line-height: 1;
+      pointer-events: none;
+    }
+    .mg-player {
+      position: absolute;
+      bottom: 4px;
+      width: 68px;
+      height: 58px;
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+    .mg-controls {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+    .mg-btn {
+      flex: 1;
+      padding: 10px;
+      border-radius: 12px;
+      border: none;
+      background: rgba(255,255,255,0.2);
+      color: #fff;
+      font-family: 'Jua', sans-serif;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .mg-btn:active { background: rgba(255,255,255,0.38); }
+
+    /* Action Energy Strip above buttons */
+    .action-energy-strip {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: var(--shadow);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .action-energy-strip .ae-lbl {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      color: var(--text);
+    }
+    .action-energy-strip .ae-track {
+      flex: 1;
+      height: 12px;
+      background: var(--card-sub);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .action-energy-strip .ae-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #2cd98e, #15b371);
+      transition: width 0.35s ease, background 0.35s ease;
+    }
+    .action-energy-strip .ae-fill.low {
+      background: linear-gradient(90deg, #ff7a59, #ff4757);
+    }
+    .action-energy-strip .ae-val {
+      min-width: 36px;
+      text-align: right;
+      color: var(--text-sub);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Action buttons */
+    .actions-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .game-menu-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin: auto 0;
+    }
+    .game-choice-btn {
+      background: linear-gradient(135deg, rgba(255, 70, 85, 0.25), rgba(15, 25, 35, 0.85));
+      border: 1.5px solid #ff4655;
+      border-radius: 14px;
+      padding: 12px 14px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      cursor: pointer;
+      font-family: 'Pretendard', sans-serif;
+    }
+    .game-choice-btn.pubg {
+      background: linear-gradient(135deg, rgba(242, 169, 0, 0.28), rgba(28, 32, 24, 0.88));
+      border-color: #f2a900;
+    }
+    .game-choice-btn.friend {
+      background: linear-gradient(135deg, rgba(45, 212, 191, 0.25), rgba(20, 42, 56, 0.88));
+      border-color: #2dd4bf;
+    }
+    .game-choice-btn:active { filter: brightness(1.25); }
+    .game-choice-btn .g-ico { font-size: 26px; flex-shrink: 0; }
+    .game-choice-btn .g-txt { display: flex; flex-direction: column; gap: 2px; }
+    .game-choice-btn .g-tit { font-family: 'Jua', sans-serif; font-size: 17px; }
+    .game-choice-btn .g-sub { font-size: 11px; opacity: 0.88; }
+
+    /* PUBG Arena */
+    .pubg-layer {
+      background: linear-gradient(180deg, #2b3322 0%, #1c2217 100%) !important;
+      border: 1.5px solid #f2a900;
+    }
+    .pubg-arena {
+      position: relative;
+      flex: 1;
+      overflow: hidden;
+      background: radial-gradient(circle at center, rgba(242,169,0,0.08) 0%, rgba(0,0,0,0.35) 100%);
+      border-radius: 12px;
+      margin: 6px 0;
+      touch-action: none;
+    }
+    .pubg-drop {
+      position: absolute;
+      font-size: 24px;
+      line-height: 1;
+      pointer-events: none;
+      transform: translateX(-50%);
+    }
+    .pubg-player {
+      position: absolute;
+      bottom: 6px;
+      width: 56px;
+      height: 48px;
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+
+    /* Friends Hangout */
+    .friend-layer {
+      background: linear-gradient(180deg, #1b3a4b 0%, #142838 100%) !important;
+      border: 1.5px solid #2dd4bf;
+    }
+    /* Study Menu */
+    .study-layer {
+      background: linear-gradient(180deg, #212c47 0%, #151c2e 100%) !important;
+      border: 1.5px solid #5a94ff;
+    }
+    .study-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: auto 0;
+    }
+    .study-btn {
+      background: rgba(90, 148, 255, 0.2);
+      border: 1.5px solid #5a94ff;
+      border-radius: 14px;
+      padding: 14px 10px;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      font-family: 'Pretendard', sans-serif;
+    }
+    .study-btn:active { background: rgba(90, 148, 255, 0.42); }
+    .study-btn .s-ico { font-size: 26px; }
+    .study-btn .s-tit { font-family: 'Jua', sans-serif; font-size: 16px; }
+    .study-btn .s-sub { font-size: 11px; opacity: 0.85; }
+
+    /* Food Menu */
+    .food-layer {
+      background: linear-gradient(180deg, #3c2618 0%, #24160e 100%) !important;
+      border: 1.5px solid #ff8a2b;
+    }
+    .food-btn {
+      background: rgba(255, 138, 43, 0.2);
+      border: 1.5px solid #ff8a2b;
+      border-radius: 14px;
+      padding: 14px 10px;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      font-family: 'Pretendard', sans-serif;
+    }
+    .food-btn:active { background: rgba(255, 138, 43, 0.42); }
+    .food-btn .s-ico { font-size: 26px; }
+    .food-btn .s-tit { font-family: 'Jua', sans-serif; font-size: 16px; }
+    .food-btn .s-sub { font-size: 11px; opacity: 0.88; }
+    .friend-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-align: center;
+    }
+    .friend-pickles {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      font-size: 38px;
+    }
+    .friend-btns {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    /* VALORANT Aim Arena */
+    .val-layer {
+      background: linear-gradient(180deg, #0f1923 0%, #1a2634 100%) !important;
+      border: 1.5px solid #ff4655;
+    }
+    .val-arena {
+      position: relative;
+      flex: 1;
+      overflow: hidden;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+      background-size: 26px 26px;
+      border-radius: 12px;
+      margin-top: 8px;
+      cursor: crosshair;
+      touch-action: manipulation;
+    }
+    .val-target {
+      position: absolute;
+      width: 50px;
+      height: 50px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: radial-gradient(circle, #ff4655 0%, #ff4655 24%, #ffffff 25%, #ffffff 55%, #ff4655 56%, #b81d2b 100%);
+      box-shadow: 0 0 14px rgba(255, 70, 85, 0.7);
+      cursor: pointer;
+      animation: popTarget 0.12s ease-out;
+    }
+    @keyframes popTarget {
+      from { transform: translate(-50%, -50%) scale(0.4); }
+      to { transform: translate(-50%, -50%) scale(1); }
+    }
+    .val-hit-text {
+      position: absolute;
+      font-family: 'Jua', sans-serif;
+      font-size: 13px;
+      color: #17e8b5;
+      pointer-events: none;
+      transform: translate(-50%, -100%);
+      animation: popUp 0.6s ease-out forwards;
+    }
+    .act-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      color: var(--text);
+      font-family: 'Pretendard', sans-serif;
+      box-shadow: var(--shadow);
+      transition: transform 0.1s ease, background 0.15s;
+    }
+    .act-btn:active { transform: scale(0.95); background: var(--card-sub); }
+    .act-btn .ico { font-size: 22px; line-height: 1.1; }
+    .act-btn .lbl { font-size: 12px; font-weight: 700; }
+    .act-btn .sub { font-size: 10px; color: var(--text-sub); }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      background: var(--card-sub);
+      padding: 4px;
+      border-radius: 14px;
+      gap: 4px;
+    }
+    .tab-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      padding: 8px 6px;
+      border-radius: 10px;
+      font-family: 'Pretendard', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tab-btn.active {
+      background: var(--card);
+      color: var(--text);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .panel.active { display: flex; }
+
+    .wardrobe-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .item-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 6px;
+      padding: 14px 10px;
+      background: var(--card-sub);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+    }
+    .item-card .item-ico { font-size: 30px; }
+    .item-card .item-name { font-size: 14px; font-weight: 700; color: var(--text); }
+    .item-card .item-desc { font-size: 11px; color: var(--text-sub); line-height: 1.3; }
+    .item-card .buy-btn {
+      width: 100%;
+      margin-top: 4px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+    }
+
+    .item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--card-sub);
+      border-radius: 14px;
+    }
+    .item-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .item-ico { font-size: 24px; flex-shrink: 0; }
+    .item-txt { min-width: 0; }
+    .item-name { font-size: 14px; font-weight: 700; }
+    .item-desc { font-size: 11px; color: var(--text-sub); margin-top: 2px; }
+    .buy-btn {
+      flex-shrink: 0;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .buy-btn.equipped {
+      background: var(--green);
+    }
+    .buy-btn.owned {
+      background: var(--orange);
+    }
+    .buy-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .diary-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+    .diary-item {
+      font-size: 12px;
+      padding: 8px 10px;
+      background: var(--card-sub);
+      border-radius: 10px;
+      color: var(--text);
+      line-height: 1.4;
+    }
+    .diary-time {
+      font-size: 10px;
+      color: var(--text-sub);
+      margin-right: 6px;
+    }
+
+    .reset-box {
+      margin-top: 6px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+    .reset-btn {
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--pink);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Top Header -->
+    <div class="header">
+      <div class="title-wrap">
+        <h1 class="game-title">찐빵이 키우기</h1>
+        <span class="lv-badge" id="lvBadge">Lv.1 아기 찐빵</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <div class="coin-pill">
+          <span>💵</span>
+          <span id="coinText">5,000원</span>
+        </div>
+        <button class="mute-btn" id="settingsBtn" onclick="openSettings()">⚙️</button>
+      </div>
+    </div>
+
+    <!-- Stats (EXP only at top) -->
+    <div class="stats-card">
+      <div class="exp-row">
+        <strong id="expLabel">EXP 0/100</strong>
+        <div class="bar-track"><div class="bar-fill fill-exp" id="expBar" style="width:0%"></div></div>
+      </div>
+    </div>
+
+    <!-- Stage -->
+    <div class="stage" id="stage">
+      <div class="cloud" style="width:64px;height:22px;top:28px;left:-40px;animation-duration:22s;"></div>
+      <div class="cloud" style="width:46px;height:16px;top:62px;left:-90px;animation-duration:15s;animation-delay:4s;"></div>
+
+      <div class="speech-bubble" id="speech">기분 좋아! 💙</div>
+
+      <div class="critter-wrap idle" id="critterWrap" onclick="petCritter(event)">
+        <!-- Real Jjinbbang Illustration SVG -->
+        <svg id="critterSvg" width="154" height="146" viewBox="0 0 160 152" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <filter id="bunShadow" x="-20%" y="-20%" width="140%" height="140%">
+              <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#d9b99b" flood-opacity="0.45"/>
+            </filter>
+            <radialGradient id="bunGrad" cx="38%" cy="32%" r="68%">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="55%" stop-color="#fff8ec"/>
+              <stop offset="88%" stop-color="#f6e3c5"/>
+              <stop offset="100%" stop-color="#e8cca3"/>
+            </radialGradient>
+            <linearGradient id="paperGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#f7efe2"/>
+              <stop offset="100%" stop-color="#e3d2b8"/>
+            </linearGradient>
+          </defs>
+
+          <!-- Warm rising steam -->
+          <g fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.85">
+            <path class="steam-1" d="M 52 34 Q 46 22 54 12"/>
+            <path class="steam-2" d="M 80 28 Q 86 16 78 6"/>
+            <path class="steam-3" d="M 108 34 Q 114 22 106 12"/>
+          </g>
+
+          <!-- Plump fluffy Jjinbbang bun body -->
+          <path d="M 24 102 C 22 66, 46 38, 80 38 C 114 38, 138 66, 136 102 C 135 120, 114 126, 80 126 C 46 126, 25 120, 24 102 Z"
+                fill="url(#bunGrad)" stroke="#e2c396" stroke-width="2.5" filter="url(#bunShadow)"/>
+
+          <!-- Classic swirled bun folds on top -->
+          <g fill="none" stroke="#e4c8a0" stroke-width="2.2" stroke-linecap="round" opacity="0.85">
+            <path d="M 80 41 Q 72 48 64 47"/>
+            <path d="M 80 41 Q 88 48 96 47"/>
+            <path d="M 80 41 Q 78 51 80 54"/>
+          </g>
+
+          <!-- Cute rosy cheeks -->
+          <ellipse cx="47" cy="92" rx="8" ry="4.5" fill="#ff9eb5" opacity="0.5"/>
+          <ellipse cx="113" cy="92" rx="8" ry="4.5" fill="#ff9eb5" opacity="0.5"/>
+
+          <!-- Cute expressive eyes -->
+          <g id="eyesNormal">
+            <circle cx="62" cy="80" r="6.8" fill="#3a2a20"/>
+            <circle cx="98" cy="80" r="6.8" fill="#3a2a20"/>
+            <circle cx="64.5" cy="77.5" r="2.3" fill="#ffffff"/>
+            <circle cx="100.5" cy="77.5" r="2.3" fill="#ffffff"/>
+          </g>
+
+          <!-- Happy eyes (^ ^) -->
+          <g id="eyesHappy" style="display:none" stroke="#3a2a20" stroke-width="3.6" stroke-linecap="round" fill="none">
+            <path d="M 54 83 Q 62 73 70 83"/>
+            <path d="M 90 83 Q 98 73 106 83"/>
+          </g>
+
+          <!-- Sleepy eyes (- -) -->
+          <g id="eyesSleep" style="display:none" stroke="#3a2a20" stroke-width="3.2" stroke-linecap="round" fill="none">
+            <path d="M 54 82 Q 62 86 70 82"/>
+            <path d="M 90 82 Q 98 86 106 82"/>
+          </g>
+
+          <!-- Little cute mouth -->
+          <path id="mouthNormal" d="M 74 93 Q 80 99 86 93" stroke="#7a4e36" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+          <ellipse id="mouthOpen" cx="80" cy="96" rx="6" ry="6.5" fill="#e86a7b" stroke="#7a4e36" stroke-width="1.8" style="display:none"/>
+
+          <!-- Accessories -->
+          <g id="accCrown" style="display:none">
+            <path d="M 60 39 L 65 21 L 75 31 L 80 17 L 85 31 L 95 21 L 100 39 Z" fill="#ffd147" stroke="#d99400" stroke-width="2"/>
+            <circle cx="80" cy="30" r="2.5" fill="#ff477e"/>
+          </g>
+          <g id="accRibbon" style="display:none">
+            <path d="M 105 46 L 122 37 L 119 53 Z" fill="#ff5c8a" stroke="#d93664" stroke-width="1.5"/>
+            <path d="M 105 46 L 94 34 L 91 48 Z" fill="#ff5c8a" stroke="#d93664" stroke-width="1.5"/>
+            <circle cx="105" cy="46" r="4" fill="#ff85a8"/>
+          </g>
+          <g id="accSunglasses" style="display:none">
+            <rect x="46" y="70" width="29" height="19" rx="6" fill="#182238" stroke="#ffd147" stroke-width="2"/>
+            <rect x="85" y="70" width="29" height="19" rx="6" fill="#182238" stroke="#ffd147" stroke-width="2"/>
+            <line x1="75" y1="78" x2="85" y2="78" stroke="#ffd147" stroke-width="2.5"/>
+          </g>
+          <g id="accHeadphone" style="display:none">
+            <path d="M 27 78 C 27 26, 133 26, 133 78" fill="none" stroke="#ff5c8a" stroke-width="6" stroke-linecap="round"/>
+            <rect x="17" y="68" width="13" height="24" rx="6" fill="#2d3b55" stroke="#ff5c8a" stroke-width="2"/>
+            <rect x="130" y="68" width="13" height="24" rx="6" fill="#2d3b55" stroke="#ff5c8a" stroke-width="2"/>
+          </g>
+          <g id="accCap" style="display:none">
+            <path d="M 48 48 C 52 27, 108 27, 112 48 Z" fill="#1e40af" stroke="#1e293b" stroke-width="2"/>
+            <path d="M 45 48 L 124 50 L 116 56 L 45 52 Z" fill="#2563eb" stroke="#1e293b" stroke-width="1.8"/>
+          </g>
+          <g id="accScarf" style="display:none">
+            <path d="M 38 110 Q 80 124 122 110 Q 120 120 80 126 Q 40 120 38 110 Z" fill="#ef4444" stroke="#991b1b" stroke-width="1.8"/>
+            <path d="M 92 114 L 105 135 L 90 138 L 82 118 Z" fill="#dc2626" stroke="#991b1b" stroke-width="1.8"/>
+          </g>
+          <g id="accAngel" style="display:none">
+            <ellipse cx="80" cy="24" rx="18" ry="5" fill="none" stroke="#fde047" stroke-width="3.5"/>
+            <path d="M 26 84 Q 0 64 10 90 Q 0 100 22 104 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+            <path d="M 134 84 Q 160 64 150 90 Q 160 100 138 104 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+          </g>
+          <g id="accBag" style="display:none">
+            <rect x="122" y="82" width="22" height="26" rx="6" fill="#facc15" stroke="#ca8a04" stroke-width="2"/>
+            <path d="M 122 90 L 144 90" stroke="#ca8a04" stroke-width="2"/>
+            <rect x="129" y="94" width="8" height="7" rx="2" fill="#fef08a" stroke="#ca8a04" stroke-width="1.2"/>
+          </g>
+        </svg>
+      </div>
+      <div class="critter-shadow" id="critterShadow"></div>
+
+      <!-- Game Selector & Mini-games inside stage -->
+      <div class="minigame-layer" id="gameMenuLayer">
+        <div class="mg-hud">
+          <span>🎮 게임 메뉴</span>
+          <button class="mg-btn" style="flex:0;padding:4px 10px;font-size:12px;" onclick="closeGames()">닫기</button>
+        </div>
+        <div class="game-menu-grid">
+          <button class="game-choice-btn" onclick="startValGame()">
+            <span class="g-ico">🎯</span>
+            <span class="g-txt">
+              <span class="g-tit">발로란트 하기</span>
+              <span class="g-sub">20초 사격장 에임 연습 · 원탭하면 돈 대박</span>
+            </span>
+          </button>
+          <button class="game-choice-btn friend" onclick="startFriendGame()">
+            <span class="g-ico">🧑‍🤝‍🧑</span>
+            <span class="g-txt">
+              <span class="g-tit">친구랑 놀기</span>
+              <span class="g-sub">다른 피클 친구들과 기분 UP!</span>
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <div class="minigame-layer val-layer" id="valLayer">
+        <div class="mg-hud">
+          <span style="color:#ff4655;">🎯 VALORANT · <span id="valScore" style="color:#fff;">0</span>점</span>
+          <span>⏱️ <span id="valTime">20</span>초</span>
+          <button class="mg-btn" style="flex:0;padding:4px 10px;font-size:12px;" onclick="endValGame(true)">그만</button>
+        </div>
+        <div class="val-arena" id="valArena" onclick="missValShot()"></div>
+        <div id="valResult" style="display:none;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;">
+          <div style="font-size:13px;color:#ff4655;font-weight:700;letter-spacing:0.08em;">MATCH RESULT</div>
+          <div id="valTierBadge" style="font-family:'Jua',sans-serif;font-size:28px;color:#fff;text-shadow:0 2px 12px rgba(255,70,85,0.6);"></div>
+          <div id="valResultStats" style="font-size:13px;color:#cbd5e1;line-height:1.5;"></div>
+          <div style="display:flex;gap:8px;margin-top:4px;width:82%;">
+            <button class="mg-btn" style="background:#ff4655;" onclick="startValGame()">다시 하기</button>
+            <button class="mg-btn" onclick="closeGames()">확인</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="minigame-layer pubg-layer" id="pubgLayer">
+        <div class="mg-hud">
+          <span style="color:#f2a900;">🪂 배그 · <span id="pubgScore" style="color:#fff;">0</span>점</span>
+          <span>⏱️ <span id="pubgTime">12</span>초</span>
+          <button class="mg-btn" style="flex:0;padding:4px 10px;font-size:12px;" onclick="endPubgGame(true)">그만</button>
+        </div>
+        <div class="pubg-arena" id="pubgArena">
+          <div class="pubg-player" id="pubgPlayer" style="left:50%">
+            <svg width="56" height="48" viewBox="0 0 160 146">
+              <ellipse cx="80" cy="80" rx="50" ry="44" fill="#3c7bf6" stroke="#f2a900" stroke-width="5"/>
+              <path d="M 32 62 Q 80 28 128 62 Z" fill="#2b3322" stroke="#f2a900" stroke-width="3"/>
+              <circle cx="62" cy="74" r="12" fill="#fff"/><circle cx="98" cy="74" r="12" fill="#fff"/>
+              <circle cx="64" cy="74" r="6" fill="#182238"/><circle cx="96" cy="74" r="6" fill="#182238"/>
+            </svg>
+          </div>
+        </div>
+        <div class="mg-controls">
+          <button class="mg-btn" ontouchstart="movePubg(-1)" onclick="movePubg(-1)">◀ 왼쪽</button>
+          <button class="mg-btn" ontouchstart="movePubg(1)" onclick="movePubg(1)">오른쪽 ▶</button>
+        </div>
+      </div>
+
+      <div class="minigame-layer friend-layer" id="friendLayer">
+        <div class="mg-hud">
+          <span style="color:#2dd4bf;">🧑‍🤝‍🧑 친구랑 놀기</span>
+          <button class="mg-btn" style="flex:0;padding:4px 10px;font-size:12px;" onclick="closeGames()">닫기</button>
+        </div>
+        <div class="friend-stage">
+          <div class="friend-pickles">
+            <span>🟦</span>
+            <span id="friendActionIco" style="font-size:28px;">✨</span>
+            <span>🟨</span>
+          </div>
+          <div id="friendMsg" style="font-family:'Jua',sans-serif;font-size:17px;line-height:1.4;">친구 피클이 놀러 왔어요!<br>같이 뭐 하고 놀까요?</div>
+        </div>
+        <div class="friend-btns">
+          <button class="mg-btn" onclick="playWithFriend('⚽', '축구 한 판')">⚽ 축구</button>
+          <button class="mg-btn" onclick="playWithFriend('🎤', '노래방')">🎤 노래방</button>
+          <button class="mg-btn" onclick="playWithFriend('🍗', '치킨 파티')">🍗 치킨</button>
+        </div>
+      </div>
+
+      <!-- Food Menu -->
+      <div class="minigame-layer food-layer" id="foodLayer">
+        <div class="mg-hud">
+          <span style="color:#ffb978;">🍚 오늘 뭐 먹을까요?</span>
+          <button class="mg-btn" style="flex:0;padding:4px 10px;font-size:12px;" onclick="closeGames()">닫기</button>
+        </div>
+        <div class="study-grid">
+          <button class="food-btn" onclick="eatFood('🍲', '뜨끈한 국밥', 35, 15, 24, 600)">
+            <span class="s-ico">🍲</span>
+            <span class="s-tit">뜨끈한 국밥</span>
+            <span class="s-sub">배부름+35 · ⚡+15 · +24 EXP</span>
+          </button>
+          <button class="food-btn" onclick="eatFood('🍜', '얼큰 라면', 25, 10, 18, 500)">
+            <span class="s-ico">🍜</span>
+            <span class="s-tit">얼큰 라면</span>
+            <span class="s-sub">배부름+25 · ⚡+10 · +18 EXP</span>
+          </button>
+          <button class="food-btn" onclick="eatFood('🍙', '삼각김밥', 15, 6, 14, 400)">
+            <span class="s-ico">🍙</span>
+            <span class="s-tit">삼각김밥</span>
+            <span class="s-sub">배부름+15 · ⚡+6 · +14 EXP</span>
+          </button>
+          <button class="food-btn" onclick="eatFood('🍕', '치즈 피자', 30, 12, 22, 600)">
+            <span class="s-ico">🍕</span>
+            <span class="s-tit">치즈 피자</span>
+            <span class="s-sub">배부름+30 · ⚡+12 · +22 EXP</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Study Subject Menu -->
+      <div class="minigame-layer study-layer" id="studyLayer">
+        <div class="mg-hud">
+          <span style="color:#8cb4ff;">📚 무슨 과목 공부할까요?</span>
+          <button class="mg-btn" style="flex:0;padding:4px 10px;font-size:12px;" onclick="closeGames()">닫기</button>
+        </div>
+        <div class="study-grid">
+          <button class="study-btn" onclick="doStudy('📐', '수학', 15, 34, 800)">
+            <span class="s-ico">📐</span>
+            <span class="s-tit">수학 공부</span>
+            <span class="s-sub">⚡-15 · +34 EXP · 800원</span>
+          </button>
+          <button class="study-btn" onclick="doStudy('🔤', '영어', 12, 28, 600)">
+            <span class="s-ico">🔤</span>
+            <span class="s-tit">영어 공부</span>
+            <span class="s-sub">⚡-12 · +28 EXP · 600원</span>
+          </button>
+          <button class="study-btn" onclick="doStudy('📖', '국어', 10, 24, 500)">
+            <span class="s-ico">📖</span>
+            <span class="s-tit">국어 공부</span>
+            <span class="s-sub">⚡-10 · +24 EXP · 500원</span>
+          </button>
+          <button class="study-btn" onclick="doStudy('💻', '코딩', 14, 32, 800)">
+            <span class="s-ico">💻</span>
+            <span class="s-tit">코딩 공부</span>
+            <span class="s-sub">⚡-14 · +32 EXP · 800원</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Status Bars (Hunger, Energy, Mood) right above Action Buttons -->
+    <div class="stats-card">
+      <div class="mini-bars">
+        <div class="mini-bar-item">
+          <span class="mini-bar-lbl">🍚 배부름</span>
+          <div class="bar-track" style="height:12px;"><div class="bar-fill fill-hunger" id="hungerBar" style="width:80%"></div></div>
+          <span class="mini-bar-val" id="hungerVal">80%</span>
+        </div>
+        <div class="mini-bar-item">
+          <span class="mini-bar-lbl">⚡ 에너지</span>
+          <div class="bar-track" style="height:12px;"><div class="bar-fill fill-energy" id="energyBar" style="width:90%"></div></div>
+          <span class="mini-bar-val" id="energyVal">90%</span>
+        </div>
+        <div class="mini-bar-item">
+          <span class="mini-bar-lbl">💖 기분</span>
+          <div class="bar-track" style="height:12px;"><div class="bar-fill fill-mood" id="moodBar" style="width:85%"></div></div>
+          <span class="mini-bar-val" id="moodVal">85%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Actions -->
+    <div class="actions-grid">
+      <button class="act-btn" onclick="openFoodMenu()">
+        <span class="ico">🍚</span>
+        <span class="lbl">밥 주기</span>
+        <span class="sub">메뉴 고르기</span>
+      </button>
+      <button class="act-btn" onclick="openGameMenu()">
+        <span class="ico">🎮</span>
+        <span class="lbl">게임 하기</span>
+        <span class="sub">발로·배그·친구</span>
+      </button>
+      <button class="act-btn" onclick="openStudyMenu()">
+        <span class="ico">📚</span>
+        <span class="lbl">공부 하기</span>
+        <span class="sub">과목 선택</span>
+      </button>
+      <button class="act-btn" onclick="napAction()">
+        <span class="ico">😴</span>
+        <span class="lbl">낮잠 자기</span>
+        <span class="sub">1초당 ⚡+10</span>
+      </button>
+    </div>
+
+    <!-- Bottom Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('shop', this)">🛍️ 꾸미기</button>
+      <button class="tab-btn" onclick="switchTab('bg', this)">🖼️ 배경화면</button>
+      <button class="tab-btn" onclick="switchTab('diary', this)">📖 성장 일기</button>
+    </div>
+
+    <!-- Shop & Wardrobe Panel -->
+    <div class="panel active" id="panel-shop">
+      <div id="wardrobeList" class="wardrobe-grid"></div>
+    </div>
+
+    <!-- Background Shop Panel -->
+    <div class="panel" id="panel-bg">
+      <div id="bgList" class="wardrobe-grid"></div>
+    </div>
+
+    <!-- Diary Panel -->
+    <div class="panel" id="panel-diary">
+      <div class="diary-list" id="diaryList"></div>
+      <div class="reset-box">
+        <span id="resetMsg">처음부터 다시 키워볼까요?</span>
+        <button class="reset-btn" id="resetBtn" onclick="handleReset()">초기화</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="settings-overlay" id="settingsOverlay" onclick="if(event.target===this) closeSettings()">
+    <div class="settings-modal">
+      <div class="settings-head">
+        <span>⚙️ 설정</span>
+        <button class="settings-close" onclick="closeSettings()">닫기</button>
+      </div>
+      <div class="vol-row">
+        <div class="vol-top">
+          <span>🔊 전체 소리</span>
+          <button class="buy-btn" id="masterMuteBtn" onclick="toggleMute()" style="padding:4px 10px;">켜짐</button>
+        </div>
+      </div>
+      <div class="vol-row">
+        <div class="vol-top">
+          <span>🫧 터치·밥·상점 효과음</span>
+          <span id="sfxVolText">70%</span>
+        </div>
+        <input type="range" class="vol-slider" id="sfxVolSlider" min="0" max="100" value="70" oninput="setSfxVol(this.value)">
+      </div>
+      <div class="vol-row">
+        <div class="vol-top">
+          <span>🎮 게임·레벨업 효과음</span>
+          <span id="gameVolText">70%</span>
+        </div>
+        <input type="range" class="vol-slider" id="gameVolSlider" min="0" max="100" value="70" oninput="setGameVol(this.value)">
+      </div>
+      <div class="credit-txt">제작자: 박주영</div>
+    </div>
+  </div>
+
+  <script>
+    const K = {
+      lv: 'jjinbbang_lv',
+      exp: 'jjinbbang_exp',
+      coins: 'jjinbbang_coins',
+      hunger: 'jjinbbang_hunger',
+      energy: 'jjinbbang_energy',
+      mood: 'jjinbbang_mood',
+      owned: 'jjinbbang_owned_acc',
+      equip: 'jjinbbang_equip_acc',
+      ownedBg: 'jjinbbang_owned_bg',
+      equipBg: 'jjinbbang_equip_bg',
+      diary: 'jjinbbang_diary',
+      lastTs: 'jjinbbang_last_ts'
+    };
+
+    const LEVELS = [
+      { lv: 1, name: '아기 찐빵', need: 100, scale: 0.88 },
+      { lv: 2, name: '통통 찐빵', need: 140, scale: 0.94 },
+      { lv: 3, name: '호기심 찐빵', need: 190, scale: 1.0 },
+      { lv: 4, name: '날쌘 찐빵', need: 250, scale: 1.04 },
+      { lv: 5, name: '프로 비서 찐빵', need: 320, scale: 1.08 },
+      { lv: 6, name: '슈퍼 찐빵', need: 400, scale: 1.12 },
+      { lv: 7, name: '전설의 찐빵', need: 500, scale: 1.16 },
+      { lv: 8, name: '우주 찐빵', need: 650, scale: 1.2 },
+      { lv: 9, name: '마스터 찐빵', need: 800, scale: 1.24 },
+      { lv: 10, name: '완전체 찐빵', need: 9999, scale: 1.28 }
+    ];
+
+    const ACCESSORIES = [
+      { id: 'ribbon', icon: '🎀', name: '핑크 리본', desc: '귀여움 +100% 상승', price: 3000, svgId: 'accRibbon' },
+      { id: 'scarf', icon: '🧣', name: '빨간 목도리', desc: '겨울엔 따뜻하게!', price: 4000, svgId: 'accScarf' },
+      { id: 'cap', icon: '🧢', name: '스트릿 볼캡', desc: '힙한 찐빵이 스타일', price: 4500, svgId: 'accCap' },
+      { id: 'sunglasses', icon: '🕶️', name: '쿨한 선글라스', desc: '분당 인싸 느낌', price: 5000, svgId: 'accSunglasses' },
+      { id: 'bag', icon: '🎒', name: '노란 책가방', desc: '등교하는 모범 찐빵', price: 6000, svgId: 'accBag' },
+      { id: 'headphone', icon: '🎧', name: '네온 헤드폰', desc: '비트가 들려요', price: 7000, svgId: 'accHeadphone' },
+      { id: 'crown', icon: '👑', name: '황금 왕관', desc: '최고의 찐빵 인증', price: 12000, svgId: 'accCrown' },
+      { id: 'angel', icon: '🪽', name: '천사 날개 세트', desc: '반짝이는 날개 + 링', price: 15000, svgId: 'accAngel' }
+    ];
+
+    const BACKGROUNDS = [
+      { id: 'sky', icon: '🌤️', name: '푸른 하늘 공원', desc: '상쾌한 기본 배경', price: 0, cls: '' },
+      { id: 'cherry', icon: '🌸', name: '벚꽃 공원', desc: '분홍빛 봄날 피크닉', price: 2500, cls: 'bg-cherry' },
+      { id: 'beach', icon: '🏖️', name: '여름 바닷가', desc: '시원한 파도와 백사장', price: 3500, cls: 'bg-beach' },
+      { id: 'city', icon: '🌃', name: '네온 시티 야경', desc: '보랏빛 노을과 도시', price: 4500, cls: 'bg-city' },
+      { id: 'space', icon: '🚀', name: '우주 정거장', desc: '별빛 가득한 은하수', price: 6000, cls: 'bg-space' }
+    ];
+
+    const LINES_PET = [
+      '기분 좋아! 💙',
+      '기분 최고!! 😆',
+      '헤헤 기분 좋다! ✨',
+      '너무 좋아! 💖'
+    ];
+
+    let state = {
+      lv: 1,
+      exp: 0,
+      coins: 5000,
+      hunger: 80,
+      energy: 90,
+      mood: 85,
+      owned: [],
+      equip: '',
+      ownedBg: ['sky'],
+      equipBg: 'sky',
+      diary: []
+    };
+
+    let isSleeping = false;
+    let resetArmed = false;
+
+    function loadState() {
+      try {
+        const lv = parseInt(localStorage.getItem(K.lv), 10);
+        if (!isNaN(lv)) state.lv = Math.max(1, Math.min(10, lv));
+        const exp = parseInt(localStorage.getItem(K.exp), 10);
+        if (!isNaN(exp)) state.exp = Math.max(0, exp);
+        const coins = parseInt(localStorage.getItem(K.coins), 10);
+        if (!isNaN(coins)) {
+          const migrated = localStorage.getItem('jjinbbang_won_v1');
+          if (!migrated && coins < 500) {
+            state.coins = Math.max(0, coins * 100);
+            localStorage.setItem(K.coins, String(state.coins));
+          } else {
+            state.coins = Math.max(0, coins);
+          }
+          localStorage.setItem('jjinbbang_won_v1', '1');
+        }
+        const h = parseInt(localStorage.getItem(K.hunger), 10);
+        if (!isNaN(h)) state.hunger = clamp(h, 0, 100);
+        const e = parseInt(localStorage.getItem(K.energy), 10);
+        if (!isNaN(e)) state.energy = clamp(e, 0, 100);
+        const m = parseInt(localStorage.getItem(K.mood), 10);
+        if (!isNaN(m)) state.mood = clamp(m, 0, 100);
+        const ow = localStorage.getItem(K.owned);
+        if (ow) state.owned = JSON.parse(ow);
+        const eq = localStorage.getItem(K.equip);
+        if (eq !== null) state.equip = eq;
+        const obg = localStorage.getItem(K.ownedBg);
+        if (obg) state.ownedBg = JSON.parse(obg);
+        const ebg = localStorage.getItem(K.equipBg);
+        if (ebg) state.equipBg = ebg;
+        const dr = localStorage.getItem(K.diary);
+        if (dr) state.diary = JSON.parse(dr);
+
+        // Time decay / recovery since last visit
+        const last = parseInt(localStorage.getItem(K.lastTs), 10);
+        if (!isNaN(last)) {
+          const mins = Math.floor((Date.now() - last) / 60000);
+          if (mins >= 10) {
+            const drop = Math.min(30, Math.floor(mins / 15));
+            state.hunger = clamp(state.hunger - drop, 15, 100);
+            state.energy = clamp(state.energy + Math.min(25, Math.floor(mins / 10)), 0, 100);
+          }
+        }
+      } catch (err) {}
+
+      if (state.diary.length === 0) {
+        addDiary('주영 님이 찐빵이를 키우기 시작했어요! 🫧', false);
+      }
+      render();
+    }
+
+    function saveKeys(keys) {
+      try {
+        if (keys.includes('lv')) localStorage.setItem(K.lv, String(state.lv));
+        if (keys.includes('exp')) localStorage.setItem(K.exp, String(state.exp));
+        if (keys.includes('coins')) localStorage.setItem(K.coins, String(state.coins));
+        if (keys.includes('hunger')) localStorage.setItem(K.hunger, String(state.hunger));
+        if (keys.includes('energy')) localStorage.setItem(K.energy, String(state.energy));
+        if (keys.includes('mood')) localStorage.setItem(K.mood, String(state.mood));
+        if (keys.includes('owned')) localStorage.setItem(K.owned, JSON.stringify(state.owned));
+        if (keys.includes('equip')) localStorage.setItem(K.equip, state.equip);
+        if (keys.includes('ownedBg')) localStorage.setItem(K.ownedBg, JSON.stringify(state.ownedBg));
+        if (keys.includes('equipBg')) localStorage.setItem(K.equipBg, state.equipBg);
+        if (keys.includes('diary')) localStorage.setItem(K.diary, JSON.stringify(state.diary));
+        localStorage.setItem(K.lastTs, String(Date.now()));
+      } catch (err) {}
+    }
+
+    function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+
+    let isMuted = false;
+    let sfxVol = 0.7;
+    let gameVol = 0.7;
+
+    const SFX = {
+      pop: new Audio('pop.m4a'),
+      coin: new Audio('coin.m4a'),
+      shoot: new Audio('shoot.m4a'),
+      levelup: new Audio('levelup.m4a')
+    };
+    Object.values(SFX).forEach(a => { a.preload = 'auto'; });
+
+    function openSettings() {
+      document.getElementById('settingsOverlay').classList.add('active');
+    }
+    function closeSettings() {
+      document.getElementById('settingsOverlay').classList.remove('active');
+    }
+    function setSfxVol(v) {
+      sfxVol = Number(v) / 100;
+      document.getElementById('sfxVolText').textContent = v + '%';
+    }
+    function setGameVol(v) {
+      gameVol = Number(v) / 100;
+      document.getElementById('gameVolText').textContent = v + '%';
+    }
+    function toggleMute() {
+      isMuted = !isMuted;
+      const btn = document.getElementById('masterMuteBtn');
+      if (btn) {
+        btn.textContent = isMuted ? '꺼짐 (음소거)' : '켜짐';
+        btn.style.background = isMuted ? 'var(--text-sub)' : 'var(--accent)';
+      }
+    }
+
+    function playSfx(name) {
+      if (isMuted) return;
+      const isGameSound = (name === 'shoot' || name === 'levelup');
+      const vol = isGameSound ? gameVol : sfxVol;
+      if (vol <= 0) return;
+      try {
+        const src = SFX[name] || SFX.pop;
+        const snd = src.cloneNode();
+        snd.volume = vol;
+        snd.play().catch(() => {});
+      } catch (e) {}
+    }
+
+    function playTone(freq, dur, type = 'sine') {
+      if (freq >= 800) playSfx('levelup');
+      else if (freq >= 660) playSfx('coin');
+      else if (freq <= 260) playSfx('shoot');
+      else playSfx('pop');
+    }
+
+    function addDiary(msg, doSave = true) {
+      const now = new Date();
+      const t = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+      state.diary.unshift({ t, msg });
+      if (state.diary.length > 25) state.diary.pop();
+      if (doSave) saveKeys(['diary']);
+    }
+
+    function spawnPop(text, color = '#3b7bff') {
+      const stage = document.getElementById('stage');
+      const el = document.createElement('div');
+      el.className = 'float-pop';
+      el.textContent = text;
+      el.style.color = color;
+      el.style.left = (42 + Math.random() * 16) + '%';
+      el.style.top = (36 + Math.random() * 12) + '%';
+      stage.appendChild(el);
+      setTimeout(() => el.remove(), 920);
+    }
+
+    function setSpeech(text) {
+      document.getElementById('speech').textContent = text;
+    }
+
+    function setExpression(mode) {
+      document.getElementById('eyesNormal').style.display = mode === 'normal' ? '' : 'none';
+      document.getElementById('eyesHappy').style.display = mode === 'happy' ? '' : 'none';
+      document.getElementById('eyesSleep').style.display = mode === 'sleep' ? '' : 'none';
+      document.getElementById('mouthNormal').style.display = mode === 'eat' ? 'none' : '';
+      document.getElementById('mouthOpen').style.display = mode === 'eat' ? '' : 'none';
+    }
+
+    function gainExp(amount) {
+      state.exp += amount;
+      let leveled = false;
+      while (state.lv < 10) {
+        const need = LEVELS[state.lv - 1].need;
+        if (state.exp >= need) {
+          state.exp -= need;
+          state.lv += 1;
+          state.coins += 3000;
+          leveled = true;
+          const info = LEVELS[state.lv - 1];
+          addDiary(`🎉 Lv.${state.lv} '${info.name}'(으)로 레벨업! 보너스 💵3,000원 획득!`);
+        } else {
+          break;
+        }
+      }
+      if (leveled) {
+        playTone(660, 0.15);
+        setTimeout(() => playTone(880, 0.25), 140);
+        setSpeech(`와아! Lv.${state.lv} ${LEVELS[state.lv - 1].name} 됐어요!! 🎉`);
+        spawnPop('LEVEL UP! 🎉', '#f5b301');
+      }
+    }
+
+    function petCritter() {
+      if (isSleeping) {
+        wakeUp();
+        return;
+      }
+      playTone(520, 0.08);
+      setExpression('happy');
+      state.mood = clamp(state.mood + 4, 0, 100);
+      state.coins += 200;
+      gainExp(5);
+      spawnPop('+5 EXP · 💵200원', '#ff5c8a');
+      setSpeech(LINES_PET[Math.floor(Math.random() * LINES_PET.length)]);
+      saveKeys(['lv', 'exp', 'coins', 'mood']);
+      render();
+      setTimeout(() => { if (!isSleeping) setExpression('normal'); render(); }, 650);
+    }
+
+    function openFoodMenu() {
+      if (isSleeping) wakeUp();
+      closeGames();
+      document.getElementById('foodLayer').classList.add('active');
+    }
+
+    function eatFood(ico, name, fullGain, engGain, expGain, coinGain) {
+      closeGames();
+      if (state.hunger >= 100) {
+        setSpeech('배가 이미 100% 빵빵해요! 조금만 있다가 먹을게요 🍲');
+        return;
+      }
+      playTone(440, 0.1);
+      const wrap = document.getElementById('critterWrap');
+      wrap.classList.remove('idle');
+      wrap.classList.add('eating');
+      setExpression('eat');
+
+      state.hunger = clamp(state.hunger + fullGain, 0, 100);
+      state.energy = clamp(state.energy + engGain, 0, 100);
+      state.mood = clamp(state.mood + 8, 0, 100);
+      state.coins += coinGain;
+      gainExp(expGain);
+
+      spawnPop(`${ico} 냠냠! +${expGain} EXP`, '#ff8a2b');
+      setSpeech(name.includes('국밥') ? '크으~ 역시 한국인은 국밥이죠!! 🍲💙' : `${name} 꿀맛!! 배불러서 행복해요 ${ico}`);
+      addDiary(`${ico} ${name}을(를) 맛있게 먹었어요! (+${expGain} EXP)`);
+      saveKeys(['lv', 'exp', 'coins', 'hunger', 'energy', 'mood']);
+      render();
+
+      setTimeout(() => {
+        wrap.classList.remove('eating');
+        wrap.classList.add('idle');
+        if (!isSleeping) setExpression('normal');
+      }, 750);
+    }
+
+    function openStudyMenu() {
+      if (isSleeping) wakeUp();
+      closeGames();
+      document.getElementById('studyLayer').classList.add('active');
+    }
+
+    function doStudy(ico, subject, cost, expGain, coinGain) {
+      closeGames();
+      if (state.energy < cost) {
+        setSpeech(`${subject} 공부하려면 에너지 ${cost} 이상 필요해요! 밥이나 낮잠 주세요 😴`);
+        playTone(220, 0.14);
+        return;
+      }
+      playTone(640, 0.12);
+      setExpression('happy');
+      state.energy = clamp(state.energy - cost, 0, 100);
+      state.hunger = clamp(state.hunger - 5, 0, 100);
+      state.coins += coinGain;
+      gainExp(expGain);
+
+      spawnPop(`${ico} ${subject}! +${expGain} EXP · 💵${coinGain.toLocaleString()}원`, '#3b7bff');
+      setSpeech(`${subject} 열공 완료! 머리 풀가동했어요 ${ico}✨`);
+      addDiary(`${ico} ${subject} 공부를 해서 +${expGain} EXP와 장학금 💵${coinGain.toLocaleString()}원을 받았어요!`);
+      saveKeys(['lv', 'exp', 'coins', 'hunger', 'energy']);
+      render();
+
+      setTimeout(() => {
+        if (!isSleeping) setExpression('normal');
+      }, 800);
+    }
+
+    function openGameMenu() {
+      if (isSleeping) wakeUp();
+      closeGames();
+      document.getElementById('gameMenuLayer').classList.add('active');
+    }
+
+    function closeGames() {
+      clearInterval(valTimer);
+      clearInterval(pubgTimer);
+      clearInterval(pubgLoop);
+      const arena = document.getElementById('valArena');
+      if (arena) arena.innerHTML = '';
+      document.querySelectorAll('.pubg-drop').forEach(el => el.remove());
+      pubgDrops = [];
+      document.getElementById('gameMenuLayer').classList.remove('active');
+      document.getElementById('valLayer').classList.remove('active');
+      document.getElementById('pubgLayer').classList.remove('active');
+      document.getElementById('friendLayer').classList.remove('active');
+      document.getElementById('studyLayer').classList.remove('active');
+      document.getElementById('foodLayer').classList.remove('active');
+    }
+
+    /* VALORANT Aim Practice Mini-game */
+    let valTimer = null;
+    let valScore = 0;
+    let valHits = 0;
+    let valSec = 15;
+
+    function startValGame() {
+      if (isSleeping) wakeUp();
+      if (state.energy < 10) {
+        closeGames();
+        setSpeech('에너지가 10 이상 있어야 발로란트 할 수 있어요! 밥이나 낮잠 주세요 ⚡');
+        playTone(220, 0.15);
+        return;
+      }
+      closeGames();
+      valScore = 0;
+      valHits = 0;
+      valSec = 20;
+      document.getElementById('valScore').textContent = '0';
+      document.getElementById('valTime').textContent = '20';
+      document.getElementById('valArena').style.display = '';
+      document.getElementById('valResult').style.display = 'none';
+      document.getElementById('valLayer').classList.add('active');
+      spawnValTarget();
+
+      valTimer = setInterval(() => {
+        valSec -= 1;
+        document.getElementById('valTime').textContent = String(valSec);
+        if (valSec <= 0) endValGame(false);
+      }, 1000);
+    }
+
+    function spawnValTarget() {
+      const arena = document.getElementById('valArena');
+      arena.querySelectorAll('.val-target').forEach(t => t.remove());
+      const t = document.createElement('div');
+      t.className = 'val-target';
+      const x = 14 + Math.random() * 72;
+      const y = 18 + Math.random() * 64;
+      t.style.left = x + '%';
+      t.style.top = y + '%';
+      t.onclick = (e) => {
+        e.stopPropagation();
+        const rect = t.getBoundingClientRect();
+        const dx = e.clientX - (rect.left + rect.width / 2);
+        const dy = e.clientY - (rect.top + rect.height / 2);
+        const isHead = Math.hypot(dx, dy) < 12;
+        const pts = isHead ? 20 : 10;
+        valScore += pts;
+        valHits += 1;
+        document.getElementById('valScore').textContent = String(valScore);
+        playTone(isHead ? 880 : 620, 0.07);
+        showValHit(x, y, isHead ? 'HEADSHOT! +20' : 'HIT +10', isHead ? '#ff4655' : '#17e8b5');
+        spawnValTarget();
+      };
+      arena.appendChild(t);
+    }
+
+    function missValShot() {
+      playTone(180, 0.05);
+    }
+
+    function showValHit(x, y, msg, color) {
+      const arena = document.getElementById('valArena');
+      const el = document.createElement('div');
+      el.className = 'val-hit-text';
+      el.textContent = msg;
+      el.style.color = color;
+      el.style.left = x + '%';
+      el.style.top = y + '%';
+      arena.appendChild(el);
+      setTimeout(() => el.remove(), 620);
+    }
+
+    function getValTier(score) {
+      if (score >= 550) return '🔥 레디언트';
+      if (score >= 420) return '⚡ 불멸';
+      if (score >= 300) return '💎 다이아몬드';
+      if (score >= 180) return '🥇 골드';
+      if (score >= 80) return '🔫 실버';
+      return '🔩 아이언';
+    }
+
+    function endValGame(canceled) {
+      clearInterval(valTimer);
+      const arena = document.getElementById('valArena');
+      if (arena) arena.innerHTML = '';
+
+      if (canceled) {
+        document.getElementById('valLayer').classList.remove('active');
+        return;
+      }
+
+      state.energy = clamp(state.energy - 10, 0, 100);
+      const tier = getValTier(valScore);
+      let earnedCoins = 0;
+      let earnedExp = 0;
+
+      if (valScore > 0) {
+        earnedCoins = Math.max(800, Math.floor(valScore / 10) * 100);
+        earnedExp = Math.max(15, Math.floor(valScore / 6));
+        state.coins += earnedCoins;
+        state.mood = clamp(state.mood + 12, 0, 100);
+        gainExp(earnedExp);
+        addDiary(`🎯 발로란트 사격장 ${valScore}점 (${tier})! 💵+${earnedCoins.toLocaleString()}원, +${earnedExp} EXP`);
+        setSpeech(`원탭 미쳤다!! ${valScore}점(${tier}) · 💵+${earnedCoins.toLocaleString()}원 🎯`);
+        playSfx('levelup');
+      } else {
+        setSpeech('에임 풀고 다시 한 판 가시죠! 🎯');
+      }
+
+      saveKeys(['lv', 'exp', 'coins', 'mood', 'energy']);
+      render();
+
+      if (arena) arena.style.display = 'none';
+      document.getElementById('valTierBadge').textContent = tier;
+      document.getElementById('valResultStats').innerHTML =
+        `최종 점수: <strong style="color:#fff;">${valScore}점</strong><br>` +
+        (valScore > 0 ? `보상: <strong style="color:#fde047;">💵 +${earnedCoins.toLocaleString()}원</strong> · <strong style="color:#93c5fd;">+${earnedExp} EXP</strong>` : '다음엔 꼭 명중시켜 봐요!');
+      document.getElementById('valResult').style.display = 'flex';
+    }
+
+    let sleepTimer = null;
+
+    function napAction() {
+      if (isSleeping) {
+        wakeUp();
+        return;
+      }
+      isSleeping = true;
+      document.getElementById('stage').classList.add('night-mode');
+      setExpression('sleep');
+      setSpeech('Zzz... 1초에 ⚡10씩 충전 중! (터치하면 일어나요)');
+      render();
+
+      clearInterval(sleepTimer);
+      sleepTimer = setInterval(() => {
+        if (!isSleeping) { clearInterval(sleepTimer); return; }
+        state.energy = clamp(state.energy + 10, 0, 100);
+        spawnPop('⚡+10', '#2ad38d');
+        saveKeys(['energy']);
+        render();
+        if (state.energy >= 100) {
+          clearInterval(sleepTimer);
+          setTimeout(() => { if (isSleeping) wakeUp(); }, 400);
+        }
+      }, 1000);
+    }
+
+    function wakeUp() {
+      isSleeping = false;
+      clearInterval(sleepTimer);
+      document.getElementById('stage').classList.remove('night-mode');
+      setExpression('normal');
+      setSpeech(state.energy >= 100 ? '100% 풀충전! 개운해요 ⚡😆' : '잘 잤다! 개운해요 😆');
+      saveKeys(['energy']);
+      render();
+    }
+
+    function buyShopConsumable(name, price, expGain, fullGain, engGain, moodGain, ico) {
+      if (state.coins < price) {
+        setSpeech(`${name} 사려면 ${price.toLocaleString()}원이 필요해요! 게임이나 공부로 벌어와요 💵`);
+        return;
+      }
+      if (isSleeping) wakeUp();
+      state.coins -= price;
+      state.hunger = clamp(state.hunger + fullGain, 0, 100);
+      state.energy = clamp(state.energy + engGain, 0, 100);
+      state.mood = clamp(state.mood + moodGain, 0, 100);
+      gainExp(expGain);
+      playTone(720, 0.16);
+      spawnPop(`${ico} ${name}! +${expGain} EXP`, '#f5b301');
+      setSpeech(`${name} 꿀맛!! 행복하고 힘 나요 ${ico}💙`);
+      addDiary(`${ico} 상점에서 ${name}(${price.toLocaleString()}원)을 사 먹었어요!`);
+      saveKeys(['lv', 'exp', 'coins', 'hunger', 'energy', 'mood']);
+      render();
+    }
+
+    function buyEnergyJelly() {
+      if (state.coins < 2000) { setSpeech('2,000원이 필요해요 💵'); return; }
+      state.coins -= 2000;
+      state.energy = 100;
+      playTone(680, 0.15);
+      spawnPop('⚡ 에너지 100%!', '#1db978');
+      setSpeech('파워 충전 완료!! 이제 날아다닐 수 있어요 ⚡');
+      saveKeys(['coins', 'energy']);
+      render();
+    }
+
+    function toggleAcc(id) {
+      const item = ACCESSORIES.find(a => a.id === id);
+      if (!item) return;
+      if (state.owned.includes(id)) {
+        state.equip = state.equip === id ? '' : id;
+        playTone(540, 0.08);
+        setSpeech(state.equip ? `${item.name} 장착! 어때요? 😎` : `${item.name} 벗었어요!`);
+        saveKeys(['equip']);
+        render();
+      } else {
+        if (state.coins < item.price) {
+          setSpeech(`${item.name}은 ${item.price.toLocaleString()}원이 필요해요! 💵`);
+          return;
+        }
+        state.coins -= item.price;
+        state.owned.push(id);
+        state.equip = id;
+        playTone(760, 0.15);
+        setSpeech(`${item.name} 샀다!! 완전 마음에 들어요 💙`);
+        addDiary(`${item.icon} ${item.name}(${item.price.toLocaleString()}원)을 선물받았어요!`);
+        saveKeys(['coins', 'owned', 'equip']);
+        render();
+      }
+    }
+
+    function toggleBg(id) {
+      const bg = BACKGROUNDS.find(b => b.id === id);
+      if (!bg) return;
+      if (state.ownedBg.includes(id)) {
+        state.equipBg = id;
+        playSfx('pop');
+        setSpeech(`${bg.name} 배경으로 바꿨어요! 🖼️`);
+        saveKeys(['equipBg']);
+        render();
+      } else {
+        if (state.coins < bg.price) {
+          setSpeech(`${bg.name}은 ${bg.price.toLocaleString()}원이 필요해요! 💵`);
+          return;
+        }
+        state.coins -= bg.price;
+        state.ownedBg.push(id);
+        state.equipBg = id;
+        playSfx('coin');
+        setSpeech(`${bg.name} 배경 샀다!! 완전 예쁘죠? ✨`);
+        addDiary(`${bg.icon} ${bg.name} 배경화면(${bg.price.toLocaleString()}원)을 구매했어요!`);
+        saveKeys(['coins', 'ownedBg', 'equipBg']);
+        render();
+      }
+    }
+
+    /* End of VALORANT Aim Practice */
+
+    /* PUBG Survival Mini-game */
+    let pubgTimer = null;
+    let pubgLoop = null;
+    let pubgPos = 50;
+    let pubgScore = 0;
+    let pubgSec = 12;
+    let pubgDrops = [];
+
+    function startPubgGame() {
+      if (isSleeping) wakeUp();
+      if (state.energy < 10) {
+        closeGames();
+        setSpeech('에너지가 10 이상 있어야 배그 강하할 수 있어요! ⚡');
+        playTone(220, 0.15);
+        return;
+      }
+      closeGames();
+      pubgPos = 50;
+      pubgScore = 0;
+      pubgSec = 12;
+      pubgDrops = [];
+      document.getElementById('pubgScore').textContent = '0';
+      document.getElementById('pubgTime').textContent = '12';
+      document.getElementById('pubgPlayer').style.left = '50%';
+      document.getElementById('pubgLayer').classList.add('active');
+
+      const arena = document.getElementById('pubgArena');
+      arena.onpointermove = (e) => {
+        const rect = arena.getBoundingClientRect();
+        pubgPos = clamp(((e.clientX - rect.left) / rect.width) * 100, 10, 90);
+        document.getElementById('pubgPlayer').style.left = pubgPos + '%';
+      };
+
+      pubgTimer = setInterval(() => {
+        pubgSec -= 1;
+        document.getElementById('pubgTime').textContent = String(pubgSec);
+        if (pubgSec <= 0) endPubgGame(false, false);
+      }, 1000);
+
+      let tick = 0;
+      pubgLoop = setInterval(() => {
+        tick++;
+        if (tick % 7 === 0) {
+          const r = Math.random();
+          let ico = '📦', pts = 10, spd = 3.5, bomb = false;
+          if (r < 0.28) { ico = '💣'; pts = 0; spd = 4.2; bomb = true; }
+          else if (r < 0.45) { ico = '🍗'; pts = 25; spd = 4.6; }
+          const el = document.createElement('div');
+          el.className = 'pubg-drop';
+          el.textContent = ico;
+          const x = 10 + Math.random() * 80;
+          el.style.left = x + '%';
+          el.style.top = '-10px';
+          arena.appendChild(el);
+          pubgDrops.push({ el, x, y: -10, spd, pts, bomb });
+        }
+        const h = arena.clientHeight || 190;
+        for (let i = pubgDrops.length - 1; i >= 0; i--) {
+          const d = pubgDrops[i];
+          d.y += d.spd;
+          d.el.style.top = d.y + 'px';
+          if (d.y > h - 54 && d.y < h - 8 && Math.abs(d.x - pubgPos) < 13) {
+            if (d.bomb) {
+              playTone(160, 0.2);
+              endPubgGame(false, true);
+              return;
+            }
+            pubgScore += d.pts;
+            document.getElementById('pubgScore').textContent = String(pubgScore);
+            playTone(d.pts >= 25 ? 840 : 580, 0.07);
+            d.el.remove();
+            pubgDrops.splice(i, 1);
+          } else if (d.y > h + 20) {
+            d.el.remove();
+            pubgDrops.splice(i, 1);
+          }
+        }
+      }, 40);
+    }
+
+    function movePubg(dir) {
+      pubgPos = clamp(pubgPos + dir * 14, 10, 90);
+      document.getElementById('pubgPlayer').style.left = pubgPos + '%';
+    }
+
+    function endPubgGame(canceled, bombed) {
+      clearInterval(pubgTimer);
+      clearInterval(pubgLoop);
+      document.querySelectorAll('.pubg-drop').forEach(el => el.remove());
+      pubgDrops = [];
+      document.getElementById('pubgLayer').classList.remove('active');
+
+      if (!canceled) {
+        state.energy = clamp(state.energy - 10, 0, 100);
+        if (bombed) {
+          const c = Math.max(200, Math.floor(pubgScore / 15) * 100);
+          state.coins += c;
+          gainExp(8);
+          setSpeech(`으악 폭격 맞았어요! 💣 그래도 💵+${c.toLocaleString()}원 건졌어요!`);
+          spawnPop(`💣 펑! 💵+${c.toLocaleString()}원`, '#ff8a2b');
+        } else {
+          const earnedCoins = Math.max(1000, (Math.floor(pubgScore / 8) + 8) * 100);
+          const earnedExp = Math.max(18, Math.floor(pubgScore / 5) + 10);
+          state.coins += earnedCoins;
+          state.mood = clamp(state.mood + 14, 0, 100);
+          gainExp(earnedExp);
+          addDiary(`🍗 배그 치킨 먹었다!! (${pubgScore}점) 💵+${earnedCoins.toLocaleString()}원, +${earnedExp} EXP`);
+          setSpeech(`이겼닭! 오늘 저녁은 치킨이닭!! 🍗 💵+${earnedCoins.toLocaleString()}원`);
+          spawnPop(`🍗 치킨! 💵+${earnedCoins.toLocaleString()}원`, '#f2a900');
+        }
+        saveKeys(['lv', 'exp', 'coins', 'mood', 'energy']);
+        render();
+      }
+    }
+
+    /* Friends Hangout */
+    function startFriendGame() {
+      if (isSleeping) wakeUp();
+      closeGames();
+      document.getElementById('friendActionIco').textContent = '✨';
+      document.getElementById('friendMsg').innerHTML = '친구 피클이 놀러 왔어요!<br>같이 뭐 하고 놀까요?';
+      document.getElementById('friendLayer').classList.add('active');
+    }
+
+    function playWithFriend(ico, label) {
+      if (state.energy < 8) {
+        document.getElementById('friendMsg').textContent = '에너지가 부족해요! 밥이나 낮잠 먼저 주세요 ⚡';
+        playTone(220, 0.14);
+        return;
+      }
+      playTone(680, 0.14);
+      state.energy = clamp(state.energy - 8, 0, 100);
+      state.mood = clamp(state.mood + 20, 0, 100);
+      state.coins += 1000;
+      gainExp(16);
+      document.getElementById('friendActionIco').textContent = ico;
+      document.getElementById('friendMsg').innerHTML = `친구랑 ${label} 신나게 했다! 🎉<br>기분 +20 · 💵+1,000원 · +16 EXP`;
+      addDiary(`🧑‍🤝‍🧑 친구 피클이랑 ${label} 하고 놀았어요!`);
+      setSpeech(`친구랑 ${label} 진짜 재밌었어요!! 😆`);
+      saveKeys(['lv', 'exp', 'coins', 'mood', 'energy']);
+      render();
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('panel-' + name).classList.add('active');
+    }
+
+    function handleReset() {
+      if (!resetArmed) {
+        resetArmed = true;
+        document.getElementById('resetMsg').textContent = '정말 처음부터 다시 키울까요?';
+        document.getElementById('resetBtn').textContent = '네, 초기화';
+        setTimeout(() => {
+          resetArmed = false;
+          document.getElementById('resetMsg').textContent = '처음부터 다시 키워볼까요?';
+          document.getElementById('resetBtn').textContent = '초기화';
+        }, 4000);
+        return;
+      }
+      resetArmed = false;
+      state = { lv: 1, exp: 0, coins: 5000, hunger: 80, energy: 90, mood: 85, owned: [], equip: '', ownedBg: ['sky'], equipBg: 'sky', diary: [] };
+      addDiary('주영 님과 새로운 찐빵이 모험을 시작했어요! 🫧', false);
+      saveKeys(['lv', 'exp', 'coins', 'hunger', 'energy', 'mood', 'owned', 'equip', 'ownedBg', 'equipBg', 'diary']);
+      setSpeech('안녕! 처음부터 다시 잘 키워주세요 💙');
+      render();
+    }
+
+    function render() {
+      const info = LEVELS[state.lv - 1];
+      document.getElementById('lvBadge').textContent = `Lv.${state.lv} ${info.name}`;
+      document.getElementById('coinText').textContent = state.coins.toLocaleString() + '원';
+
+      const expPct = state.lv >= 10 ? 100 : Math.min(100, Math.round((state.exp / info.need) * 100));
+      document.getElementById('expLabel').textContent = state.lv >= 10 ? 'MAX Lv.10' : `EXP ${state.exp}/${info.need}`;
+      document.getElementById('expBar').style.width = expPct + '%';
+
+      document.getElementById('hungerVal').textContent = state.hunger + '%';
+      document.getElementById('hungerBar').style.width = state.hunger + '%';
+      document.getElementById('energyVal').textContent = state.energy + '%';
+      const eBar = document.getElementById('energyBar');
+      eBar.style.width = state.energy + '%';
+      eBar.classList.toggle('low', state.energy <= 25);
+      document.getElementById('moodVal').textContent = state.mood + '%';
+      document.getElementById('moodBar').style.width = state.mood + '%';
+
+      // Critter size & accessories
+      const svg = document.getElementById('critterSvg');
+      svg.style.transform = `scale(${info.scale})`;
+      document.getElementById('critterShadow').style.transform = `scale(${info.scale})`;
+
+      ACCESSORIES.forEach(a => {
+        document.getElementById(a.svgId).style.display = state.equip === a.id ? '' : 'none';
+      });
+
+      // Apply background
+      const stageEl = document.getElementById('stage');
+      BACKGROUNDS.forEach(b => { if (b.cls) stageEl.classList.remove(b.cls); });
+      const activeBg = BACKGROUNDS.find(b => b.id === state.equipBg);
+      if (activeBg && activeBg.cls) stageEl.classList.add(activeBg.cls);
+
+      // Render Wardrobe
+      const wl = document.getElementById('wardrobeList');
+      wl.innerHTML = '';
+      ACCESSORIES.forEach(a => {
+        const owned = state.owned.includes(a.id);
+        const equipped = state.equip === a.id;
+        const card = document.createElement('div');
+        card.className = 'item-card';
+        card.innerHTML = `
+          <span class="item-ico">${a.icon}</span>
+          <div class="item-name">${a.name}</div>
+          <div class="item-desc">${a.desc}</div>
+        `;
+        const btn = document.createElement('button');
+        btn.className = 'buy-btn' + (equipped ? ' equipped' : owned ? ' owned' : '');
+        btn.textContent = equipped ? '착용 중' : owned ? '착용하기' : `${a.price.toLocaleString()}원`;
+        btn.onclick = () => toggleAcc(a.id);
+        card.appendChild(btn);
+        wl.appendChild(card);
+      });
+
+      // Render Backgrounds
+      const bl = document.getElementById('bgList');
+      bl.innerHTML = '';
+      BACKGROUNDS.forEach(b => {
+        const owned = state.ownedBg.includes(b.id);
+        const equipped = state.equipBg === b.id;
+        const card = document.createElement('div');
+        card.className = 'item-card';
+        card.innerHTML = `
+          <span class="item-ico">${b.icon}</span>
+          <div class="item-name">${b.name}</div>
+          <div class="item-desc">${b.desc}</div>
+        `;
+        const btn = document.createElement('button');
+        btn.className = 'buy-btn' + (equipped ? ' equipped' : owned ? ' owned' : '');
+        btn.textContent = equipped ? '적용 중' : owned ? '적용하기' : `${b.price.toLocaleString()}원`;
+        btn.onclick = () => toggleBg(b.id);
+        card.appendChild(btn);
+        bl.appendChild(card);
+      });
+
+      // Render Diary
+      const dl = document.getElementById('diaryList');
+      dl.innerHTML = '';
+      state.diary.forEach(d => {
+        const div = document.createElement('div');
+        div.className = 'diary-item';
+        div.innerHTML = `<span class="diary-time">${d.t}</span>${d.msg}`;
+        dl.appendChild(div);
+      });
+    }
+
+    loadState();
+  </script>
+</body>
+</html>
